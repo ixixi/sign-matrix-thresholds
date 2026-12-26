@@ -6,6 +6,8 @@
 
 [Project repository](https://github.com/ixixi/sign-matrix-thresholds)
 
+[Version DOI 10.5281/zenodo.25648248](https://doi.org/10.5281/zenodo.25648248) · The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## How much does symmetry cost?
 
 Let $Y$ be a sign matrix indexed by subsets of an $N$-element set. We impose invariance under simultaneous permutations of the ground set. For fixed row and column weights, vary the intersection size and take the $m$-th differences on all windows of length $m+1$. Require every difference to be divisible by $2^m$ and at least one to be nonzero. This gives the largest possible positive gcd. The class is nonempty exactly for $1\le m\le N/2$ among positive orders.
