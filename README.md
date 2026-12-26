@@ -6,7 +6,9 @@
 
 [Project repository](https://github.com/ixixi/sign-matrix-thresholds)
 
-[Version DOI 10.5281/zenodo.25648248](https://doi.org/10.5281/zenodo.25648248) · The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Version DOI 10.5281/zenodo.25648248](https://doi.org/10.5281/zenodo.25648248) · [Hexagon 2612.08202v1](https://hexagonmath.org/abs/2612.08202v1) · [Formalization metadata](formalization.yaml)
+
+The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## How much does symmetry cost?
 
@@ -118,6 +120,29 @@ import SignMatrixThresholds
 | Invariant obstruction at length eight | [EightMinors](SignMatrixThresholds/EightMinors.lean) · Eight.invariant_exact |
 | Cost criterion and bounds | [SymmetryQuestion](SignMatrixThresholds/SymmetryQuestion.lean) · HigherEvenCost, positive_cost_iff, even_cost_bound |
 
+## Checking the statements independently
+
+[Challenge.lean](SignMatrixReview/Challenge.lean) imports only Mathlib. It defines the feasible intersection intervals, the scaled harmonic blocks, and the two sets of uniform rank bounds. Each least element is taken over bounds that work for every admissible sign input. The comparison uses the following thirteen statements. The simultaneous obstruction in Theorem 1.3 uses one input for every admissible order at each fixed length. In Theorem 1.6 one input obstructs every lift whenever both minima exceed the numerical threshold.
+
+| Paper | Statements in `SignMatrixReview` |
+| --- | --- |
+| Theorem 1.2 | `harmonic_cutoff`, `maximal_iff_cutoff` |
+| Theorem 1.3 | `order_one`, `order_two`, `simultaneous` |
+| Theorem 1.4 and the cutoff witness | `order_four` |
+| Theorem 1.5 | `cubic_crossing`, `cubic_bounds` |
+| Theorem 1.6 | `prime_crossing`, `obstruction` |
+| Theorem 1.7 | `lower_bound`, `uniform_estimates` |
+| Theorem 4.3 | `precision_bound` |
+
+[Solution.lean](SignMatrixReview/Solution.lean) imports the proof library and proves the same statements independently. The deliberate `sorry` placeholders occur only in the separate Challenge. The default build target remains the proof library. To compare the statements and proofs using [comparator.json](comparator.json), run
+
+~~~sh
+lake build SignMatrixReview
+lake comparator
+~~~
+
+The [original Lean development](https://github.com/ixixi/sign-matrix-thresholds/tree/f21fa2bac2cc4f77e20fc3c33fccfb3f171f0bec) contains the underlying proofs. Section 12 of the preprint maps the paper to the library. The comparison modules express the same results in terms of the feasible intersection sizes. The proofs derive the harmonic block formulas and rank bounds directly. The [metadata](formalization.yaml) identifies related work on fixed congruence classes and subset intersection matrices. Priority remains undetermined.
+
 ## Rebuilding the paper
 
 The figures are drawn in TikZ within the source. With a standard TeX Live installation, run
@@ -129,4 +154,6 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 ## AI assistance
 
-Reviews by Gemini and Claude informed the paper. GPT-6.3 Astra contributed a review and proposed the order-two constructions. OpenAI Codex (GPT-6.3 Astra) assisted with the proofs, including the order-four example, Lean formalization, reference checks and manuscript.
+Yuri Odagiri directed the research and checked and understood parts of the paper. AI generated most of the manuscript and the Lean formalization. Only AI agents reviewed the Lean content. The author has not personally checked the Lean formalization.
+
+Reviews by Gemini and Claude informed the paper. GPT-6.3 Astra contributed a review and proposed the order-two constructions. OpenAI Codex (GPT-6.3 Astra) assisted with the proofs, including the order-four example, Lean formalization, reference checks, manuscript and comparison modules.

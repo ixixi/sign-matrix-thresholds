@@ -1,0 +1,24 @@
+{
+  "challenge_module": "SignMatrixReview.Challenge",
+  "solution_module": "SignMatrixReview.Solution",
+  "theorem_names": [
+    "SignMatrixReview.harmonic_cutoff",
+    "SignMatrixReview.maximal_iff_cutoff",
+    "SignMatrixReview.order_one",
+    "SignMatrixReview.order_two",
+    "SignMatrixReview.simultaneous",
+    "SignMatrixReview.order_four",
+    "SignMatrixReview.cubic_crossing",
+    "SignMatrixReview.cubic_bounds",
+    "SignMatrixReview.prime_crossing",
+    "SignMatrixReview.obstruction",
+    "SignMatrixReview.lower_bound",
+    "SignMatrixReview.uniform_estimates",
+    "SignMatrixReview.precision_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

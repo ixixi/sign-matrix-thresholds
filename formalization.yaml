@@ -1,0 +1,244 @@
+version: v0.4
+project:
+  name: Harmonic Cutoffs and the Rank Cost of Symmetry in Lifting Sign Matrices
+  description: >-
+    We characterize when an invariant integer matrix on the Boolean lattice
+    has an invariant lift with all rational harmonic blocks from degree m on
+    equal to zero. For signs with positive order-m difference gcd 2^m, we
+    compare least uniform rational ranks of lifts modulo four. At order two,
+    preserving symmetry costs N/2 − 1 for even N and zero for odd N, for all
+    N ≥ 4. At length eight and order four the invariant minimum is 242 and
+    239 suffices without symmetry. For N ≥ 2m, compare both minima to
+    binom(N,m) − binom(N,m−1). At m = 3 they fall below this threshold
+    exactly for N ≥ 34. For prime m+1 they fall below it exactly when
+    m ≥ 4 and 8m(N−m+1) < N²+3N. In all remaining cases of these two tests
+    the minima strictly exceed the threshold. We also give uniform estimates.
+    For odd prime window lengths m+1 and N ≥ 2m, we bound the rank of an
+    invariant lift modulo 2^j for every integer j ≥ 1 whenever 2^m divides
+    every order-m difference of the invariant sign matrix.
+  authors: [Yuri Odagiri]
+  responsible_maintainers: [Yuri Odagiri]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05B20, 05E10, 15A03]
+
+sources:
+  - title: Harmonic Cutoffs and the Rank Cost of Symmetry in Lifting Sign Matrices
+    authors: [YURI ODAGIRI]
+    id: https://doi.org/10.5281/zenodo.25648248
+    type: paper
+    location: Theorems 1.2 to 1.7 and 4.3
+    relationship: formalizes
+    license: CC-BY-4.0
+    note: >-
+      Version 1.0.0. Section 12 identifies the supporting declarations.
+      The preprint is also available at https://hexagonmath.org/abs/2612.08202v1.
+  - title: Arithmetic matrix approximation and rank-constrained lifts
+    authors: [S. Gao]
+    id: https://arxiv.org/abs/2612.36054v1
+    type: paper
+    location: Section 2.1
+    relationship: background
+    note: Rank minimization in a fixed congruence class.
+  - title: Symmetric chains, Gelfand–Tsetlin chains, and the Terwilliger algebra of the binary Hamming scheme
+    authors: [M. K. Srinivasan]
+    id: https://arxiv.org/abs/1001.0280v2
+    type: paper
+    location: Section 2, Lemma 2.1 and Theorem 2.2
+    relationship: background
+    note: The decomposition of the permutation commutant. The Lean development derives the block formulas directly.
+  - title: Integer diagonal forms for subset intersection relations
+    authors: [J. E. Ducey, L. Engelthaler, J. Gathje, B. Jones, I. Pfaff, J. Plute]
+    id: https://doi.org/10.5802/alco.406
+    type: paper
+    location: Section 1, Theorem 1.7
+    relationship: background
+    note: Integral forms at fixed weights.
+
+related_formalizations:
+  - id: https://github.com/ixixi/sign-matrix-thresholds/tree/f21fa2bac2cc4f77e20fc3c33fccfb3f171f0bec
+    relationship: builds-on
+    note: >-
+      Earlier revision of this project containing the complete Lean proof
+      library. The comparison statements spell out the feasible triples,
+      rank bounds, and scaled harmonic blocks. Priority is undetermined.
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: [GPT-6.3 Astra]
+      tool_setup: Lean 4.35.0 with Lake and Mathlib at 56a005855ea17e0b0958f73ec801ae140b0a1679.
+    - method: other
+      framework: Google Gemini
+      models: [Gemini]
+      tool_setup: Manuscript review feedback. The model version is unspecified.
+    - method: other
+      framework: Anthropic Claude
+      models: [Claude]
+      tool_setup: Manuscript review feedback. The model version is unspecified.
+  notes: >-
+    Yuri Odagiri directed the research and is responsible for the project.
+    AI generated most of the manuscript and the Lean formalization.
+    GPT-6.3 Astra supplied a review and an order-two proof sketch.
+    OpenAI Codex assisted with the harmonic estimates,
+    order-three and order-four results, formalization, testing,
+    references, manuscript, figures and the comparison modules.
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex (GPT-6.3 Astra), Google Gemini, Anthropic Claude]
+  notes: >-
+    Separate agents reviewed the published mathematics, manuscript and
+    Lean evidence. Gemini and Claude commented on the manuscript.
+    Yuri Odagiri checked and understood parts of the paper.
+    Only AI agents reviewed the Lean content. The author has not personally
+    checked the Lean formalization. No independent human peer review is claimed.
+
+alignment:
+  namespace: SignMatrixReview
+  statements:
+    - source: Theorem 1.2
+      lean: SignMatrixReview.harmonic_cutoff
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The table specifies arbitrary invariant integer entries. Divisibility by zero means equality.
+    - source: Theorem 1.2
+      lean: SignMatrixReview.maximal_iff_cutoff
+      module: SignMatrixReview.Solution
+      status: proved
+      note: >-
+        The sign criterion quantifies over all integer moduli, including zero.
+        Theorem 1.2 states it for positive orders. The Lean declaration also
+        covers order m = 0, when the differences are the signs themselves.
+    - source: Theorem 1.3
+      lean: SignMatrixReview.order_one
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The minima are simultaneous uniform guarantees over the input class.
+    - source: Theorem 1.3
+      lean: SignMatrixReview.order_two
+      module: SignMatrixReview.Solution
+      status: proved
+      note: Loss is zero at odd lengths and N/2 − 1 at even lengths.
+    - source: Theorem 1.3
+      lean: SignMatrixReview.simultaneous
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The order is quantified after choosing one table.
+    - source: Theorem 1.4
+      lean: SignMatrixReview.order_four
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The unrestricted minimum is bounded above. The invariant minimum is exact. The Lean declaration also includes the cutoff witness described after Theorem 1.2.
+    - source: Theorem 1.5
+      lean: SignMatrixReview.cubic_crossing
+      module: SignMatrixReview.Solution
+      status: proved
+      note: Both inequalities are strict on the indicated sides of 34.
+    - source: Theorem 1.5
+      lean: SignMatrixReview.cubic_bounds
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The upper endpoint is written as (N−1)N + 2 + 8 g₂, equal to 5N² − 13N + 2 in this range.
+    - source: Theorem 1.6
+      lean: SignMatrixReview.prime_crossing
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The two sets of feasible uniform bounds represent the invariant and free cases. Equality in the quadratic test forces rank above the gap.
+    - source: Theorem 1.6
+      lean: SignMatrixReview.obstruction
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The single input obstruction holds even without primality.
+    - source: Theorem 1.7
+      lean: SignMatrixReview.lower_bound
+      module: SignMatrixReview.Solution
+      status: proved
+      note: The witness works for every lift without any symmetry condition on the lift.
+    - source: Theorem 1.7
+      lean: SignMatrixReview.uniform_estimates
+      module: SignMatrixReview.Solution
+      status: proved
+      note: Natural subtraction in E is exact in the stated range. The upper bound is rearranged by adding two.
+    - source: Theorem 4.3
+      lean: SignMatrixReview.precision_bound
+      module: SignMatrixReview.Solution
+      status: proved
+      note: Write j = k + 1 for the precision. The summand uses truncated natural subtraction for the positive part.
+
+status:
+  scope: >-
+    Comparator checks the selected theorems listed below. Supporting lemmas
+    and worked examples have no separate entries. Deliberate placeholders
+    occur only in the standalone Challenge.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &standard [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: SignMatrixReview.harmonic_cutoff
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.maximal_iff_cutoff
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.order_one
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.order_two
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.simultaneous
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.order_four
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.cubic_crossing
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.cubic_bounds
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.prime_crossing
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.obstruction
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.lower_bound
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.uniform_estimates
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: SignMatrixReview.precision_bound
+      file: SignMatrixReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
