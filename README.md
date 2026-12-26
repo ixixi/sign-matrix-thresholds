@@ -1,0 +1,130 @@
+# Harmonic Cutoffs and the Rank Cost of Symmetry in Lifting Sign Matrices
+
+[YURI ODAGIRI](https://orcid.org/0009-0001-2250-1784) · Preprint · 26 December 2026
+
+[Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](SignMatrixThresholds.lean)
+
+[Project repository](https://github.com/ixixi/sign-matrix-thresholds)
+
+## How much does symmetry cost?
+
+Let $Y$ be a sign matrix indexed by subsets of an $N$-element set. We impose invariance under simultaneous permutations of the ground set. For fixed row and column weights, vary the intersection size and take the $m$-th differences on all windows of length $m+1$. Require every difference to be divisible by $2^m$ and at least one to be nonzero. This gives the largest possible positive gcd. The class is nonempty exactly for $1\le m\le N/2$ among positive orders.
+
+When $m+1$ is an odd prime, every line with both weights in $[m,N-m]$ is constant or alternating, and at least one alternates. A line with either weight outside that interval is too short for a window. Its signs can be chosen independently.
+
+An integer lift $A$ preserves every entry of $Y$ modulo four. Write $R_{\mathrm{free}}$ for the least rational rank bound that suffices for every input in the class. Write $R_{\mathrm{inv}}$ for the same minimum when the lift must also be invariant.
+
+## What the gcd determines
+
+For **any invariant integer matrix** on the Boolean lattice, any $N,m\ge0$ and any integer $D$, the following are equivalent.
+
+1. Every consecutive order-$m$ difference on every line is divisible by $D$.
+2. There is an invariant integer matrix congruent to the input modulo $D$ whose rational harmonic blocks vanish in every degree $j\ge m$.
+
+Here $D=0$ means equality. If $2m>N$, both conditions hold for every $D$. For sign matrices the extremal class consists precisely of the inputs for which the allowed $D$ are the divisors of $2^m$. Thus for $m\ge2$ the entire tail can be removed modulo four, including when $m+1$ is composite.
+
+The rank formula gives the reason to compare with $g_m=\binom Nm-\binom N{m-1}$ for $1\le m\le N/2$. Each degree-$m$ block occurs $g_m$ times. An invariant lift of rank below $g_m$ must therefore have that block zero. **Vanishing alone does not give the rank bound.** At $(N,m)=(8,4)$ one input admits the cutoff, yet every invariant lift has rank at least $242>14=g_4$. We use $g_m$ only as a numerical threshold for unrestricted lifts.
+
+## Costs at small orders
+
+At **order two**, for every $N\ge4$,
+
+$$
+R_{\mathrm{inv}}=N(N-1)+2,\qquad
+R_{\mathrm{free}}=R_{\mathrm{inv}}-\begin{cases}
+N/2-1&N\text{ even},\\
+0&N\text{ odd}.
+\end{cases}
+$$
+
+For example, at $N=12$ the exact bounds are 134 and 129. The construction saving rank distinguishes two coordinates. For the matching invariant obstruction, we prove that higher harmonic components cannot compensate for the rank forced in the constant and linear blocks.
+
+The symmetry cost persists beyond order two. At **order four and length eight** we prove
+
+$$
+R_{\mathrm{free}}(8,4)\le239<242=R_{\mathrm{inv}}(8,4).
+$$
+
+Three commuting involutions give 16 orbits on the 70 words of weight four. Three relations among the orbit values leave a fixed space of dimension exactly 13 in the binary degree-three space. The differences span a space of dimension exactly 40. For every input this gives a binary rank bound of $185+13+40=238$. An integer lift of the binary factors, followed by restoring the signs, uses at most one more rank. For the reverse obstruction, one input forces every invariant lift to have rank at least 242. We verify six minors of its harmonic blocks. The exact unrestricted minimum is undetermined here.
+
+At **order three**, for odd $N\ge15$ both minima are $5N^2-13N+2$. At even $N\ge16$ both lie between this value and the value obtained by subtracting $4N+N/2-5$. At $N=16$ this gives $1007\le R_{\mathrm{free}}\le R_{\mathrm{inv}}\le1074$. The exceptional window $(1,-1,-1,1)$ has third difference zero. It contributes a quadratic term, but it cannot extend to a fifth sign. Two rectangular blocks on weights $(2,6)$ and $(3,7)$ exploit these restrictions.
+
+At **order one**, both minima equal $2^N$ for all $N\ge2$.
+
+## Exact rank thresholds
+
+Write $B_i=\binom Ni$ and $g_m=B_m-B_{m-1}$. The two minima always fall on the same side of this threshold in the following cases.
+
+- For the composite window length four ($m=3$), both exceed $g_3$ for $6\le N\le33$ and both are below $g_3$ for $N\ge34$.
+- For any prime window length $m+1$ with $2m\le N$, both are below $g_m$ exactly when $m\ge4$ and $8m(N-m+1)<N^2+3N$. Otherwise both strictly exceed $g_m$.
+
+At $(N,m)=(26,4)$ the invariant bound is at most $12\,144<12\,350=g_4$. At $(189,28)$ the two sides of the quadratic test are equal and both rank bounds exceed $g_m$.
+
+## Uniform estimates
+
+Let $S_j=\sum_{0\le i<j} B_i$. For $m+1$ an odd prime and $4m\le N$, put $E=(N-4m)N$ for odd $N$ and $E=(N-4m)N-(N-4m)/2$ for even $N$. Then
+
+$$
+4S_m+N-2m-1+E\le R_{\mathrm{free}}\le R_{\mathrm{inv}}\le4S_m+(N-4m+3)N-2.
+$$
+
+The lower construction works for all $m\ge1$ with $4m\le N$. For $m+1$ an odd prime and $2m\le N$, an invariant lift modulo $2^j$ for $j\ge1$ has a uniform bound of $4S_m+(N-2m+1)B_t$ with $t=\min(j-1,\lfloor N/2\rfloor)$. The paper gives the sharper sum over harmonic degrees that yields the displayed upper bound at $j=2$.
+
+## Open Question
+
+Does $R_{\mathrm{inv}}(N,3)>R_{\mathrm{free}}(N,3)$ hold for some even $N\ge6$? The example $(8,4)$ settles the existence of a positive cost beyond order two. It leaves the case of order three open in this paper. At even lengths we bound the cost by $9N/2-5$ for $m=3$, $N\ge16$, and by $5N/2-1$ for $m\ge4$, $4m\le N$ and $m+1$ prime. Neither estimate applies to $(8,4)$.
+
+## Lean verification
+
+Use Lean 4.35.0 as pinned in [lean-toolchain](lean-toolchain), with the Mathlib revision and transitive dependencies pinned by [lake-manifest.json](lake-manifest.json). From a checkout with Elan installed, run
+
+~~~sh
+lake exe cache get
+lake build
+lake env lean checks/Examples.lean
+lake env lean checks/Verify.lean
+~~~
+
+The verification file checks all 440 explicit public declarations. For the main results, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`.
+
+~~~lean
+import SignMatrixThresholds
+#print SignMatrixThresholds.harmonic_cutoff
+#print SignMatrixThresholds.maximal_iff_cutoff
+#print SignMatrixThresholds.order_two_cost
+#print SignMatrixThresholds.order_four_cost
+#print axioms SignMatrixThresholds.higher_even_cost
+#print axioms SignMatrixThresholds.cubic_crossing
+#print axioms SignMatrixThresholds.all_orders_crossing
+~~~
+
+| Topic | File and principal declarations |
+| --- | --- |
+| Harmonic cutoff | [HarmonicCutoff](SignMatrixThresholds/HarmonicCutoff.lean) · harmonic_cutoff, maximal_iff_cutoff, cutoff_counterexample |
+| Invariant rank formula | [WeightedBlocks](SignMatrixThresholds/WeightedBlocks.lean) · spectral_formula, truncation_losses |
+| Integral affine reduction | [Interpolation](SignMatrixThresholds/Interpolation.lean) · residue_expansion, affine_lift_reduction |
+| Unrestricted lifts | [FreeLift](SignMatrixThresholds/FreeLift.lean) · centered_product, free_affine_lift |
+| Even-length obstruction | [ShortLengths](SignMatrixThresholds/ShortLengths.lean) · invariant_forced |
+| Exact cost at order two | [SymmetryCost](SignMatrixThresholds/SymmetryCost.lean) · order_two_cost, first_free, free_crossing |
+| General estimates | [SharperBounds](SignMatrixThresholds/SharperBounds.lean) · precision_bound, cost_single_layer, budgets_together |
+| Binary rectangles | [BinaryBlocks](SignMatrixThresholds/BinaryBlocks.lean) · Binary.two_six_rank, Binary.three_seven_rank |
+| Order three | [CubicCrossing](SignMatrixThresholds/CubicCrossing.lean) · cubic_bounds, cubic_exact_odd, cubic_crossing |
+| Prime windows | [AllOrders](SignMatrixThresholds/AllOrders.lean) · all_orders_crossing, approximation_all, obstruction_all |
+| Critical ratio | [Consequences](SignMatrixThresholds/Consequences.lean) · ratio_transition, ratio_crossing |
+| Order-four separation | [HigherCost](SignMatrixThresholds/HigherCost.lean) · order_four_cost, higher_even_cost |
+| Binary rank at length eight | [EightFreeRank](SignMatrixThresholds/EightFreeRank.lean) · Eight.binary_bound, [EightDims](SignMatrixThresholds/EightDims.lean) · Eight.orbit_data, Eight.orbit_relations, Eight.fixed_dim, Eight.diffs_dim |
+| Invariant obstruction at length eight | [EightMinors](SignMatrixThresholds/EightMinors.lean) · Eight.invariant_exact |
+| Cost criterion and bounds | [SymmetryQuestion](SignMatrixThresholds/SymmetryQuestion.lean) · HigherEvenCost, positive_cost_iff, even_cost_bound |
+
+## Rebuilding the paper
+
+The figures are drawn in TikZ within the source. With a standard TeX Live installation, run
+
+~~~sh
+cd paper
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+~~~
+
+## AI assistance
+
+Reviews by Gemini and Claude informed the paper. GPT-6.3 Astra contributed a review and proposed the order-two constructions. OpenAI Codex (GPT-6.3 Astra) assisted with the proofs, including the order-four example, Lean formalization, reference checks and manuscript.

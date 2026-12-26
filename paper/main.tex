@@ -1,0 +1,2094 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[hmargin=26mm,vmargin=24mm]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{16476B}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+
+\newcommand{\PaperTitle}{Harmonic Cutoffs and the Rank Cost of Symmetry in Lifting Sign Matrices}
+\newcommand{\VersionDate}{26 December 2026}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={YURI ODAGIRI},pdfsubject={Preprint}}
+\title{\bfseries Harmonic Cutoffs and the Rank Cost\\of Symmetry in Lifting Sign Matrices}
+\author{\href{https://orcid.org/0009-0001-2250-1784}{YURI ODAGIRI}}
+\date{Preprint \enspace$\cdot$\enspace \VersionDate}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\allowdisplaybreaks[1]
+
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ac}{\alpha_*}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\Ri}{R_{\mathrm{inv}}}
+\newcommand{\Rf}{R_{\mathrm{free}}}
+\begin{document}
+\maketitle
+\vspace{-1em}
+\begin{abstract}
+How much can the rank of a lift increase if it must preserve
+permutation symmetry? For invariant integer matrices on the Boolean
+lattice we first characterize when an invariant lift can eliminate all harmonic
+blocks of degrees at least \(m\). This is possible exactly when the
+modulus divides every consecutive difference of order \(m\) in
+intersection size at fixed weights. For sign matrices with extremal
+positive difference gcd \(2^m\), we determine several sharp rank
+thresholds modulo four. At order two the least uniform rational rank
+bound for invariant lifts is \(N(N-1)+2\) for \(N\ge4\).
+Dropping symmetry saves \(N/2-1\) at even lengths and nothing at odd
+lengths. At \(N=8\) and \(m=4\) the invariant minimum is 242,
+while 239 suffices without symmetry. At order three both bounds
+equal \(5N^2-13N+2\) for odd \(N\ge15\), and for \(N\ge6\)
+both fall below \(\binom N3-\binom N2\) exactly when \(N\ge34\).
+For prime \(m+1\) and \(N\ge2m\), each bound falls below the
+degree-\(m\) multiplicity \(\binom Nm-\binom N{m-1}\) exactly when
+\(m\ge4\) and \(8m(N-m+1)<N^2+3N\).
+We formalize the proofs in Lean~4.
+
+\par\smallskip
+{\footnotesize\noindent\textit{Keywords.} Integral lifts, sign matrices,
+finite differences, Boolean lattice, rank bounds.\par}
+\end{abstract}
+
+\section{The cost of retaining symmetry}\label{sec:intro}
+Given the residues of an integer matrix, how small can the rank of an
+integer representative be? Nilsson~\cite[Lemma~8]{N} treats a fixed
+congruence class with real rank as the objective.
+Gao~\cite[Section~2.1]{G} describes the minimum lift rank over \(\Q\)
+in terms of Smith form. Here the input has a group of symmetries.
+We ask for the least rank sufficient for every input in a class,
+first allowing arbitrary lifts and then requiring the lift to preserve
+the group action. The second requirement can change the answer.
+
+Index rows and columns by subsets of \([N]=\{1,\ldots,N\}\).
+A matrix \(Y\) is invariant if
+\[
+ Y_{\pi X,\pi Z}=Y_{X,Z}\qquad(X,Z\subseteq[N],\ \pi\in S_N).
+\]
+We take \(Y\) to be an invariant sign matrix.
+Modulo two every such matrix has the same residues as the all-ones
+matrix \(J\). Modulo four we retain the sign at every entry.
+This is the first power of two for which subtracting a row of ones
+and dividing by two can reveal binary rank. Lemma~\ref{lem:anchor}
+makes this observation precise. For comparison, in the matrix
+rigidity problem one counts how many entries must change to lower
+rank, as in the study of Walsh signs \((-1)^{|X\cap Z|}\) by Alman
+and Williams~\cite[Definition~1.1 and Section~3]{AW}.
+Here every entry must keep its residue.
+
+
+The entries of \(Y\) can be recorded as \(f(a,b,u)\) for
+\(a=|X|\), \(b=|Z|\) and \(u=|X\cap Z|\). At fixed \(a,b\in\{0,\ldots,N\}\)
+the line of admissible values is
+\begin{equation}\label{eq:line}
+ u_0=\max(0,a+b-N),\qquad u_0\le u\le\min(a,b),\qquad
+ k=\min(a,b)-u_0.
+\end{equation}
+Lemma~\ref{lem:table} justifies this representation. On each such line put
+\(y_i=f(a,b,u_0+i)\) for \(0\le i\le k\). Use every consecutive window of
+length \(m+1\), with the convention
+\begin{equation}\label{eq:diff}
+ D_m(y;h)=\sum_{i=0}^m(-1)^i\binom mi y_{h+i},
+ \qquad 0\le h\le k-m.
+\end{equation}
+For \((\Delta y)_h=y_{h+1}-y_h\), the binomial expansion of the iterated
+difference gives \((\Delta^m y)_h=(-1)^mD_m(y;h)\).
+The order \(m\) is a positive integer. No condition is imposed by a line with
+\(k<m\).
+
+\paragraph{Why take the largest positive gcd?}
+A sign window satisfies \(|D_m|\le2^m\), with equality precisely for
+alternating signs. If at least one difference is nonzero, the largest
+possible gcd is therefore \(2^m\). It forces each window either to
+alternate or to have difference zero. The consequence is particularly
+simple when \(m+1\) is an odd prime. If both weights belong to
+\([m,N-m]\), the \emph{whole line} must be constant or alternating
+(Theorem~\ref{thm:windows}), with at least one alternating line
+somewhere in the interior. If either weight lies outside this interval
+then \(k<m\), so every sign on that line is free. The lifting problem
+asks how much rank these free signs can force even when the interior
+is so rigid.
+
+\paragraph{Why compare with a harmonic multiplicity?}
+Write \(B_i=\binom Ni\), \(B_{-1}=0\), \(S_j=\sum_{0\le i<j} B_i\)
+and \(g_i=B_i-B_{i-1}\). In the classical block decomposition of
+the Terwilliger algebra of the binary Hamming scheme, the invariant
+matrix has a block of order \(N-2j+1\) repeated \(g_j\) times for
+\(0\le j\le N/2\)~\cite{S,Sri}.
+Thus an invariant lift of rank below \(g_m\) must lose its
+degree-\(m\) block entirely when \(2m\le N\)
+(Theorem~\ref{thm:harmonic}). We will see that the gcd controls
+exactly which moduli allow us to remove \emph{all} blocks from
+degree \(m\) on. The remaining blocks can still force rank well
+above \(g_m\). For unrestricted lifts we use \(g_m\) as the same
+numerical benchmark without assuming a block decomposition.
+
+\begin{definition}\label{def:class}
+Let \(\cM_{N,m}\) consist of invariant sign matrices for which all
+differences \eqref{eq:diff} are divisible by \(2^m\) and at least one
+is nonzero. A \emph{lift} of \(Y\) is an integer matrix \(A\equiv Y\pmod4\)
+entry by entry. Write \(\Rf(N,m)\) for the least nonnegative \(r\)
+such that every \(Y\in\cM_{N,m}\) has a lift of rational rank at most \(r\).
+Define \(\Ri(N,m)\) by requiring the lift also to be invariant.
+\end{definition}
+
+Both bounds exist and \(\Rf\le\Ri\), since \(Y\) itself is an invariant
+lift. A window occurs precisely when both weights lie in \([m,N-m]\).
+Thus the class requires \(2m\le N\), which also suffices by
+Lemma~\ref{thm:staircase}. No invertibility condition is imposed.
+
+\begin{theorem}[Harmonic cutoff]\label{thm:cutoff}
+Let \(Y\) be \emph{any} invariant integer matrix on subsets of
+\([N]\). Allow \(N,m\ge0\) and \(D\in\Z\), interpreting congruence
+modulo zero as equality. The following are equivalent.
+\begin{enumerate}
+\item \(D\) divides every difference \eqref{eq:diff} of \(Y\).
+\item Some invariant integer \(A\equiv Y\pmod D\) has
+\(\mathcal D_j(A)=0\) for every \(m\le j\le\lfloor N/2\rfloor\),
+where \(\mathcal D_j\) is the degree-\(j\) harmonic block over \(\Q\) in \eqref{eq:blocks}.
+\end{enumerate}
+For positive \(m\), an invariant sign matrix belongs to
+\(\cM_{N,m}\) exactly when the integers \(D\) for which this cutoff
+is possible are the divisors of \(2^m\).
+\end{theorem}
+
+In particular, every member admits the cutoff modulo four when
+\(m\ge2\), regardless of primality. In Section~\ref{sec:eight} we
+give an input at \((N,m)=(8,4)\) with this property for which
+\emph{all} invariant lifts have rank at least \(242\), whereas
+\(g_4=14\). Thus the issue for the rank threshold is how much
+the lower degrees can cost.
+
+Put
+\[
+ M_N=N(N-1)+2,\qquad
+ \varepsilon_N=\begin{cases}0&N\text{ odd},\\N/2-1&N\text{ even}.\end{cases}
+\]
+
+\begin{theorem}[Cost of symmetry at orders one and two]\label{thm:small}
+For every \(N\ge4\),
+\[
+ \Ri(N,2)=M_N,\qquad \Rf(N,2)=M_N-\varepsilon_N.
+\]
+For \(N\ge2\) both bounds at order one equal \(2^N\).
+A single matrix belongs to every \(\cM_{N,m}\) with \(1\le m\le N/2\)
+and forces rank at least \(M_N-\varepsilon_N\) for every lift.
+\end{theorem}
+
+For example, at \(N=12\) the two least bounds at order two are 134 and
+129. To save rank we distinguish two coordinates and share terms across
+all rows with the same weight. To prove that preserving symmetry really
+costs rank we construct an input whose constant and linear harmonic
+blocks cannot both be made small. Higher harmonics cannot compensate
+for this obstruction.
+
+Can the cost persist beyond order two? The answer is already
+positive at the shortest length admitting a window of order four.
+
+\begin{theorem}[A higher-order cost]\label{thm:eight}
+At length eight and order four,
+\[
+ \Rf(8,4)\le239<242=\Ri(8,4).
+\]
+\end{theorem}
+
+Thus the two least rank bounds differ by at least three.
+Section~\ref{sec:eight} explains how to force 242 with a single input.
+The saving on the unrestricted side must work for \emph{every} input.
+We exploit the symmetry of each input under just three permutations
+to bound a binary rank, then lift a factorization that may break
+the symmetry. We do not determine the exact value of \(\Rf(8,4)\).
+
+\paragraph{When do the two minima cross the threshold?}
+In statements common to both, \(R\) may denote either \(\Ri\)
+or \(\Rf\). We first treat the shortest composite window length.
+
+\begin{theorem}[Windows of length four]\label{thm:cubic}
+For \(N\ge6\),
+\[
+ R(N,3)>g_3\quad(6\le N\le33),\qquad R(N,3)<g_3\quad(N\ge34).
+\]
+For \(N\ge15\), with \(C_N=5N^2-13N+2\),
+\[
+ C_N-\ind_{\{N\text{ even}\}}(4N+N/2-5)
+ \ \le\ \Rf(N,3)\ \le\ \Ri(N,3)\ \le\ C_N .
+\]
+In particular both bounds equal \(C_N\) for odd \(N\ge15\).
+\end{theorem}
+
+The window \((1,-1,-1,1)\) has third difference zero. It supplies
+a quadratic term in a lift, yet cannot extend by even one sign while
+preserving divisibility. Section~\ref{sec:cubic} uses both facts.
+When \(m+1\) is an odd prime all admissible windows are constant or
+alternating. The complexity then lies in the lines too short to
+contain a window. Define
+\begin{equation}\label{eq:delta}
+ \delta=\delta(N,m)=N^2+3N-8m(N-m+1).
+\end{equation}
+
+\begin{theorem}[Exact comparison]\label{thm:exact}
+Suppose \(2m\le N\) and \(m+1\) is prime. Then
+\[
+\begin{aligned}
+ R(N,m)<g_m &\ \Longleftrightarrow\ m\ge4\ \text{and}\ \delta>0,\\
+ R(N,m)>g_m &\ \Longleftrightarrow\ m\le2\ \text{or}\ \delta\le0.
+\end{aligned}
+\]
+In the second case, one \(Y\in\cM_{N,m}\) forces rank above \(g_m\)
+for every integer approximant modulo four, even without invariance.
+\end{theorem}
+
+At order two \(\delta>0\) already for every \(N\ge12\), whereas both
+bounds always exceed \(g_2\). For larger prime windows we locate
+the crossing by estimating both bounds in a common interval.
+
+\begin{theorem}[Uniform estimates]\label{thm:main}
+For \(m\ge1\) and \(4m\le N\) put
+\(E_{N,m}=(N-4m)N-\ind_{\{N\text{ even}\}}(N-4m)/2\).
+A single matrix in \(\cM_{N,m}\) forces every lift to have rank at least
+\(4S_m+N-2m-1+E_{N,m}\). If \(m+1\) is an odd prime, then
+\[
+ 4S_m+N-2m-1+E_{N,m}\ \le\ \Rf\ \le\ \Ri
+ \ \le\ 4S_m+(N-4m+3)N-2 .
+\]
+The width is \(2N+2m-1+\ind_{\{N\text{ even}\}}(N-4m)/2\).
+\end{theorem}
+
+Theorem~\ref{thm:upper} gives an estimate at every binary precision.
+The term \(4S_m\) reflects the rows and columns at the two ends of
+the range of weights. Four inclusion matrices on these words force
+the same term in the lower bound. For the comparison alone, when
+\(4m\le N\) and \(m+1\) is an odd prime, the coarser interval
+\begin{equation}\label{eq:budget}
+ 4S_m+N-2m-1 \ \le\ R(N,m)\ \le\ 4S_m+(N-2m+1)(N+1)
+\end{equation}
+suffices. Section~\ref{sec:transition} separates it from \(g_m\)
+for \(m\ge4\), including when \(\delta=0\). For these prime windows
+Corollary~\ref{thm:critical} places \(R\) below \(g_m\) when
+\(m\le\ac N\) and above it when \(m\ge\ac N+1\), with
+\(\ac=(2-\sqrt2)/4\). The exact test in Theorem~\ref{thm:exact}
+also decides the intervening range.
+
+\section{Weight tables and sign windows}\label{sec:windows}
+
+\begin{lemma}\label{lem:table}
+The triples in \eqref{eq:line} index exactly the simultaneous permutation
+orbits of pairs of words. In particular, an invariant sign matrix has a
+unique sign table on this domain, and every such table gives an invariant
+sign matrix.
+\end{lemma}
+\begin{proof}
+The bounds follow from \(|X\cup Z|\le N\) and \(X\cap Z\subseteq X,Z\).
+To realize a triple, choose \(X\) of size \(a\), then take \(u\) elements
+of \(X\) and \(b-u\) of its complement to make \(Z\).
+The four membership patterns \(11,10,01,00\) have respective sizes
+\(u,a-u,b-u,N-a-b+u\). For two pairs with the same triple,
+match each of the four parts by a bijection. Together these bijections
+give a permutation. Conversely a permutation preserves the three sizes.
+The matrix entry on each orbit thus defines the required table.
+\end{proof}
+
+\begin{lemma}\label{lem:bound}
+For \(m\ge0\) and signs \(a_0,\ldots,a_m\), one has
+\[
+ |D_m(a;0)|\le 2^m,
+ \qquad |D_m(a;0)|=2^m
+ \ \Longleftrightarrow\ a_i=(-1)^i a_0\quad(0\le i\le m).
+\]
+\end{lemma}
+\begin{proof}
+For either sign \(s\), every term of \(sD_m(a;0)\) is at most
+\(\binom mi\). These upper bounds sum to \(2^m\) and each is positive,
+so equality holds precisely when \(a_i=(-1)^i s\) for every \(i\).
+The term at \(i=0\) forces \(s=a_0\).
+\end{proof}
+
+Figure~\ref{fig:windows} illustrates how a sign change affects the last
+difference. In the triangle on the right the center sign disagrees with the
+alternating pattern.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.55cm,every node/.style={font=\small}]
+\foreach \x/\title in {0/Alternating,7/Center reversed}{
+  \node[font=\small\bfseries] at (\x+2,1) {\title};
+  \foreach \r in {1,...,4}{
+    \foreach \i in {\r,...,4}{
+      \draw[black!55] (\x+\i-0.5*\r-0.5,-\r+1) --
+        (\x+\i-0.5*\r,-\r) -- (\x+\i-0.5*\r+0.5,-\r+1);
+    }
+  }
+}
+\foreach \r/\values in {0/{1,-1,1,-1,1},1/{-2,2,-2,2},2/{4,-4,4},3/{-8,8},4/{16}}{
+  \foreach \a [count=\i from 0] in \values
+    \node[fill=white,inner sep=1.3pt] at (\i+0.5*\r,-\r) {\(\a\)};
+}
+\foreach \r/\values in {0/{1,-1,-1,-1,1},1/{-2,0,0,2},2/{2,0,2},3/{-2,2},4/{4}}{
+  \foreach \a [count=\i from 0] in \values
+    \node[fill=white,inner sep=1.3pt] at (7+\i+0.5*\r,-\r) {\(\a\)};
+}
+\draw[ink,thick] (9,0) ellipse (0.35 and 0.45);
+\end{tikzpicture}
+\caption{Forward differences for \(m=4\), with the sign convention
+explained after \eqref{eq:diff}. Each entry below the top row is its
+upper right parent minus its upper left parent. The circled sign change
+reduces the fourth difference from \(16\) to \(4\).}
+\label{fig:windows}
+\end{figure}
+
+\begin{lemma}\label{lem:gcd}
+For an invariant sign matrix with a nonzero window difference, every common divisor has
+absolute value at most \(2^m\). For \(Y\in\cM_{N,m}\), an integer divides
+all window differences if and only if it divides \(2^m\).
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:bound} to a nonzero window. Under the divisibility
+condition its absolute value must equal \(2^m\), which proves both
+directions of the divisibility assertion.
+\end{proof}
+
+Our zero-difference calculation follows the proof of
+von zur Gathen and Roche~\cite[Theorem~2.6]{GR}. Their equation~(2.3)
+uses a sequence with entries in \(\{0,1\}\).
+Iona\c{s}cu~\cite[Theorem~3]{I} gives the binomial bisection version.
+We apply this result to consecutive windows on a line.
+
+\begin{lemma}[Prime window]\label{lem:prime}
+Let \(p=m+1\) be prime. For \(0\le i\le m\),
+\((-1)^i\binom mi\equiv1\pmod p\). If \(p\) is odd, a sign window of length \(p\) has zero \(m\)-th difference precisely when it is constant.
+\end{lemma}
+\begin{proof}
+Starting at \(i=0\), use
+\(\binom mi+\binom m{i+1}=\binom p{i+1}\equiv0\pmod p\) for \(i<m\).
+Now suppose \(p\) is odd. If the difference is zero, the sum of the signs vanishes modulo \(p\).
+With \(t\) negative signs this gives \(p\mid p-2t\), so \(t=0\) or \(p\).
+A constant window has zero difference by the alternating binomial sum.
+\end{proof}
+
+\begin{theorem}\label{thm:windows}
+Suppose \(m+1\) is an odd prime and \(k\ge m\). On a sign line
+\(y_0,\ldots,y_k\), all differences \eqref{eq:diff} are divisible by
+\(2^m\) if and only if
+\(y_i=s^i y_0\) for some \(s\in\{1,-1\}\) and every \(0\le i\le k\).
+\end{theorem}
+\begin{proof}
+Each difference is zero or has absolute value \(2^m\). The two window
+types are constant and alternating by Lemmas~\ref{lem:bound}
+and~\ref{lem:prime}. Adjacent windows share \(m\ge2\) signs.
+The first two signs of the overlap determine the same multiplier \(s\)
+in both windows. Starting with the initial window, this determines each
+new sign. Conversely every window on such a line is constant or
+alternating, so its difference has the required divisibility.
+This converse holds for every \(m>0\), by the alternating binomial
+sum and Lemma~\ref{lem:bound}.
+\end{proof}
+
+\paragraph{Composite windows.}
+The zero-difference assertion fails at \(m=3\) and \(m=8\). For example,
+\((1,-1,-1,1)\) and \((1,1,-1,1,1,-1,-1,1,1)\), respectively, give
+zero by substitution in \eqref{eq:diff}. Neither sequence has period two.
+The first example leads to Theorem~\ref{thm:cubic}.
+
+\section{Harmonic blocks and integral coefficients}\label{sec:harmonic}
+
+The block sizes and multiplicities for the Boolean lattice are classical.
+Schrijver~\cite[Section~II, Theorem~1]{S} gives an explicit block
+diagonalization in the basis of intersection relations.
+Srinivasan~\cite[Section~2, Lemma~2.1 and Theorem~2.2]{Sri}
+identifies the commutant of the permutation action and derives
+the decomposition from orthogonal chains. For lifts, we need to keep track of \emph{integral} coefficients
+before taking ranks over \(\Q\). We give the calculation in a binomial
+basis. Rescaling each block on both sides allows us to recover the
+coefficients by scalar triangular elimination.
+
+Put \(d=\lfloor N/2\rfloor\) and \(H_i=[i,N-i]\cap\Z\).
+In \eqref{eq:line}, \(k=\min(a,b,N-a,N-b)\).
+Use matrices indexed by all weights, padding zeros outside the stated
+sets of rows and columns.
+
+\begin{lemma}[Interpolation]\label{lem:interpolation}
+Every invariant integer matrix \(A\) has a representation
+\begin{equation}\label{eq:coeff}
+ A_{X,Z}=\sum_{i=0}^d C_i(a,b)\binom ui,\qquad
+ C_i\in\Z^{(N+1)\times(N+1)},\qquad
+ \operatorname{supp} C_i\subseteq H_i\times H_i .
+\end{equation}
+If \(N\ge2\) and \(A_{X,Z}\equiv P(a,b)+Q(a,b)u\pmod D\) with
+integer \(P,Q\) and \(Q\) supported on \(H_1\times H_1\), the coefficients
+can be chosen congruent to \(P,Q,0,\ldots,0\), respectively.
+\end{lemma}
+\begin{proof}
+On an interval of integers \([l,l+k]\) interpolate the first differences
+by induction using \(\binom ui\) for \(0\le i<k\). Replacing
+\(\binom ui\) by \(\binom u{i+1}\) gives an antiderivative by Pascal's
+identity. Add a constant to match the first value. For \(k=0\) only
+the constant is needed. The degree bound gives the support in
+\eqref{eq:coeff}. For the congruence interpolate the invariant integer
+quotient after subtracting the given affine expression and dividing
+by \(D\), then multiply back and add that expression. If \(D=0\)
+the affine expression itself suffices.
+\end{proof}
+
+Write \(Z_i(a,b)=\binom ai C_i(a,b)\binom bi\). The weight
+indices of each smaller block below are \(H_j\).
+\begin{theorem}[Rank formula]\label{thm:harmonic}
+For any rational matrix represented as in \eqref{eq:coeff} with rational
+coefficients, define
+\begin{equation}\label{eq:blocks}
+ \mathcal D_j=\sum_{i=j}^d\frac{\binom ij^{\!2}}{\binom{N-2j}{i-j}}Z_i,
+ \qquad r_j=\rk_{\Q}\mathcal D_j.
+\end{equation}
+Then
+\[
+ \rk_{\Q} A=\sum_{j=0}^d g_jr_j,\qquad r_j\le N-2j+1.
+\]
+In particular, if \(1\le m\le d\) and \(\rk_{\Q} A<g_m\), then \(\mathcal D_m=0\).
+\end{theorem}
+\begin{proof}
+Let \(L_{a,i}\) have rows indexed by \(a\)-sets and columns by \(i\)-sets,
+with entries indicating containment of the column in the row.
+Thus \(L_{a,i}L_{b,i}^{\mathsf T}\) has entries \(\binom ui\), and
+\(L_{a,i}L_{i,j}=\binom{a-j}{i-j}L_{a,j}\) for \(j\le i\le a\).
+Take \(g_j\) independent columns \(F_j\) in the kernel of
+\(L_{j,j-1}^{\mathsf T}\), possible by the dimension bound, taking \(F_0=(1)\).
+The second product identity gives \(L_{j,k}^{\mathsf T}F_j=0\) for \(k<j\).
+
+For \(i+j\le N\), counting common supersets and using Vandermonde's
+identity gives
+\[
+ L_{b,i}^{\mathsf T}L_{b,j}=\sum_{k=0}^{N-b}
+ \binom{N-i-j}{N-b-k} L_{i,k} L_{j,k}^{\mathsf T}.
+\]
+Indeed the entry at \(I,J\) counts
+\(\binom{N-i-j+|I\cap J|}{N-b}\) supersets.
+After multiplication by \(F_j\) only \(k=j\) can contribute.
+Thus for \(b\in H_j\),
+\[
+ L_{b,i}^{\mathsf T}L_{b,j} F_j=\binom{N-i-j}{N-b-j} L_{i,j}F_j .
+\]
+At \(i=j\) this gives a positive multiple of \(F_j^{\mathsf T}F_j\)
+for the Gram matrix of \(L_{b,j}F_j\), proving independence.
+For \(i<j\) the product vanishes, so the families at different degrees
+are orthogonal. On layer \(b\) their total dimension is
+\(\sum_{j\le\min(b,N-b)}g_j=B_b\), by telescoping and binomial symmetry.
+
+In these bases the matrix acts separately on each column index of
+\(F_j\), with the same weight matrix for all \(g_j\) columns. By the
+two product calculations this matrix has entries
+\[
+ \sum_{i=j}^d C_i(a,b)
+ \binom{N-i-j}{N-b-j}\binom{a-j}{i-j}.
+\]
+Terms with \(a,b\) outside the support for \(i\) are understood to
+vanish. Multiplying row \(a\) by \(\binom aj\) and column \(b\)
+by \(\binom bj/\binom{N-2j}{b-j}\) gives \eqref{eq:blocks}, by cancellation
+of factorials. These factors are nonzero on \(H_j\), so the ranks are
+unchanged. Summing the ranks proves all the assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cutoff}]
+We pass through the integer coefficients rather than reducing
+the rational blocks modulo \(D\). Consider \emph{any} invariant
+integer \(A\equiv Y\pmod D\), initially \(A=Y\), and any expansion
+\eqref{eq:coeff}. We claim that the differences of \(Y\) are
+all divisible by \(D\) if and only if
+\begin{equation}\label{eq:coeff-cutoff}
+ D\mid C_i(a,b)\qquad(i\ge m,\ 0\le a,b\le N).
+\end{equation}
+Congruence lets us test the differences on \(A\).
+Fix a line of width \(k\). The coefficients with \(i>k\) are zero
+by support, so when \(k<m\) both tests are automatic. Otherwise
+Pascal's identity gives the forward differences
+\[
+ \Delta^m A(u_0+h)=
+ \sum_{i=0}^{k-m} C_{i+m}(a,b)\binom{u_0+h}{i},
+ \qquad 0\le h\le k-m.
+\]
+On any consecutive interval of \(s+1\) integers starting at
+\(u_0\ge0\), divisibility of the values of a sum
+\(\sum_{i=0}^s c_i\binom ui\) implies divisibility of every
+coefficient. Indeed first differences shift \(c_1,\ldots,c_s\)
+down by one degree, so induction gives divisibility of all these
+coefficients. Subtract their contributions at the first point to
+recover \(c_0\). This also handles \(s=0\), and the reverse
+implication is immediate. This proves \eqref{eq:coeff-cutoff}
+even when \(u_0\ne0\).
+
+Now \eqref{eq:blocks} is triangular with diagonal one in the \(Z_i\).
+Descending from \(d\) shows that vanishing of all \(\mathcal D_j\)
+for \(j\ge m\) is equivalent to vanishing of all \(Z_i\) for
+\(i\ge m\). On the support of each \(C_i\), the two binomial factors
+in \(Z_i\) are nonzero. Thus exactly the same tail of the \(C_i\)
+must vanish. This proves necessity. For sufficiency take \(A=Y\)
+in \eqref{eq:coeff-cutoff} and delete those terms in
+\eqref{eq:coeff}. The result is integral, invariant and still
+congruent to \(Y\). When \(m=0\) the deletion leaves the zero
+matrix. When \(2m>N\) there are no windows and no blocks to delete.
+
+For signs, Lemma~\ref{lem:gcd} gives the stated set of divisors
+for members of the class. Conversely, this set contains \(2^m\)
+and excludes zero. The first fact gives divisibility and the second
+ensures that at least one window has nonzero difference.
+\end{proof}
+
+\begin{proposition}[Affine reduction]\label{prop:affine}
+For \(N\ge8\), the affine truncation \(A'_{X,Z}=C_0(a,b)+C_1(a,b)u\)
+of \eqref{eq:coeff} satisfies
+\[
+ \rk_{\Q} A' + \sum_{j=2}^d (g_j-N)r_j\le \rk_{\Q} A,\qquad g_j\ge N\quad(2\le j\le d).
+\]
+Under the congruence hypothesis in Lemma~\ref{lem:interpolation}
+any invariant integer lift can therefore be replaced by an invariant
+affine integer lift at no extra rank.
+\end{proposition}
+\begin{proof}
+Write \(L(a,b)=C_0(a,b)+(ab/N)C_1(a,b)\). The affine matrix has rank
+\(\rk L+(N-1)\rk C_1\) by Theorem~\ref{thm:harmonic}, since
+\(Z_1\) has the rank of \(C_1\). The coefficient of \(Z_j\) in
+\(\mathcal D_j\) is one. Eliminating successively in \eqref{eq:blocks} therefore
+expresses any linear combination of \(Z_2,\ldots,Z_d\) as a linear
+combination of \(\mathcal D_2,\ldots,\mathcal D_d\). Apply rank subadditivity to
+\(\mathcal D_0-L\) and \(\mathcal D_1-Z_1\) to obtain
+\begin{equation}\label{eq:loss}
+ \rk L\le r_0+\sum_{j=2}^d r_j,\qquad
+ \rk C_1\le r_1+\sum_{j=2}^d r_j .
+\end{equation}
+These inequalities need only \(N\ge2\).
+
+For \(N\ge8\), \(2\le j\le d\), one has \(g_j\ge N+(N\bmod 2)\).
+At \(N=8\) the three values are \(20,28,14\). In passing from \(N\)
+to \(N+1\) each existing \(g_j\) gains \(g_{j-1}\) by Pascal's
+identity, at least two since \(g_1=N-1\) and the other cases follow
+by induction. A new middle degree when \(N+1\) is even has multiplicity
+equal to the preceding middle multiplicity at the odd length \(N\),
+by symmetry and Pascal's identity. This proves the claim.
+The two sums in \eqref{eq:loss} cost at most \(N\sum_{j=2}^d r_j\)
+in the affine rank formula. Subtract this from \(\sum_{j=2}^d g_jr_j\)
+and apply Lemma~\ref{lem:interpolation} for the last assertion.
+\end{proof}
+
+\section{An invariant approximation at every binary precision}\label{sec:upper}
+Call a weight interior if it belongs to \(H=[m,N-m]\cap\Z\).
+For \(0\le a,b\le N\), the inequality \(k\ge m\) in \eqref{eq:line}
+is equivalent to \(a,b\in H\), by considering whether \(a+b\le N\).
+Suppose now that \(m+1\) is an odd prime and that every difference
+\eqref{eq:diff} of the invariant sign matrix \(Y\) is divisible by
+\(2^m\). On each interior line, Theorem~\ref{thm:windows} then gives
+\begin{equation}\label{eq:mode}
+ f(a,b,u)=c_{ab}s_{ab}^{\,u},\qquad
+ s_{ab}=y_0y_1,\qquad c_{ab}=s_{ab}^{\,u_0}y_0.
+\end{equation}
+The line starts at \(u_0\), so \(s_{ab}^{u_0}\) accounts for the change
+from index \(i\) to intersection size \(u=u_0+i\), using
+\(s_{ab}^{2u_0}=1\). The prime \(m+1\) enters the classification of
+signs. The approximation moduli are powers of two.
+
+\begin{lemma}\label{lem:volume}
+There are \(S_j\) words of weight below \(j\). If \(M\) and \(L\)
+are rational matrices of the same size, then
+\(\rk(M+L)\le\rk M+\rk L\).
+\end{lemma}
+\begin{proof}
+Partition the words by weight \(i<j\) and count the \(i\)-subsets.
+For the second assertion, the image of the sum is contained in
+the sum of the two images, of dimension at most the sum of their dimensions.
+\end{proof}
+
+\begin{lemma}\label{lem:truncation}
+For a sign \(s\), a nonnegative integer \(j\), and \(V\subseteq[N]\), define
+\(T_j(s,u)=\sum_{0\le i\le u,\ i<j}\binom ui(s-1)^i\). Then
+\[
+ s^{|V|}\equiv T_j(s,|V|)
+ =\sum_{\substack{I\subseteq V\\|I|<j}}(s-1)^{|I|}
+ \pmod{2^j}.
+\]
+\end{lemma}
+\begin{proof}
+Expand \(\prod_{x\in V}(1+(s-1))\) over subsets. Each term with
+\(|I|\ge j\) is divisible by \(2^j\), since \(2\mid s-1\).
+Grouping the remaining terms by cardinality gives the identity.
+\end{proof}
+
+\begin{theorem}[Binary precision]\label{thm:upper}
+Suppose \(m+1\) is an odd prime and \(2m\le N\). Let \(Y\) be an
+invariant sign matrix with all differences \eqref{eq:diff} divisible
+by \(2^m\), possibly all zero. For \(j\ge1\) set \(t=\min(j-1,d)\)
+with \(d=\lfloor N/2\rfloor\).
+There is an invariant integer matrix \(A\equiv Y\pmod{2^j}\) with
+\begin{equation}\label{eq:upper}
+\begin{aligned}
+ \rk_{\Q} A
+ &\le (N-2t+1)B_t + 2S_t
+       +4\sum_{i=t+1}^d g_i\max(m-i,0)\\
+ &\le 4S_m+(N-2m+1)B_t.
+\end{aligned}
+\end{equation}
+At \(j=2\) the first bound equals \(4S_m+(N-4m+3)N-2\).
+\end{theorem}
+\begin{proof}
+Keep \(Y\) wherever either weight lies outside \(H\). On the interior
+use \(c_{ab}T_j(s_{ab},u)\), which has the right congruence by
+Lemma~\ref{lem:truncation}. In \eqref{eq:coeff} use these binomial
+coefficients directly if the width \(k\) is at least \(j-1\).
+For smaller widths interpolate as in Lemma~\ref{lem:interpolation}.
+Thus on interior weight pairs \(C_i=0\) for \(i>t\).
+
+For \(i>t\) the block \(\mathcal D_i\) has the same vanishing property.
+Among its weights \(H_i\), at most \(2\max(m-i,0)\) are outside
+\(H\). Splitting the block into the rows there and the remaining
+parts of the columns there gives \(r_i\le4\max(m-i,0)\).
+For \(i\le t\) use full block sizes. Their contribution is bounded by
+\[
+ \sum_{i=0}^t g_i(N-2i+1)=(N-2t+1)B_t+2S_t .
+\]
+This proves the first inequality. For \(t\le m\) the sum over \(i>t\)
+in \eqref{eq:upper}, before multiplication by four, telescopes to
+\(S_m-S_t-(m-t)B_t\). This gives the second inequality and the value
+at \(j=2\). For \(t\ge m\) the sum vanishes and
+\(S_t\le S_m+(t-m)B_t\) by monotonicity up to the middle layer.
+\end{proof}
+
+A direct count instead gives the convenient estimate
+\(4S_m+(N-2m+1)S_j\), also at \(j=0\).
+Indeed, outside the interior use the extreme rows and columns, each
+family of size \(2S_m\). On the interior factor the truncated sum through
+indices \((a,I)\) with \(a\in H\), \(|I|<j\). The row factor is
+\(\ind_{\{|X|=a,\ I\subseteq X\}}\) and the column factor is
+\(c_{ab}(s_{ab}-1)^{|I|}\ind_{\{I\subseteq Z,\ b\in H\}}\).
+The single binomial coefficient in \eqref{eq:upper}
+requires the cap on \(t\). At \(N=8,m=2,j=10\), using \(B_9=0\)
+would give 36. The simultaneous witness of Theorem~\ref{thm:small}
+requires at least 55 even modulo four.
+
+\begin{lemma}[Affine approximation]\label{lem:affine}
+At order two and \(N\ge4\), every invariant sign matrix satisfying
+the divisibility condition has an invariant lift \(p_{ab}+q_{ab}u\) with even
+\(q_{ab}\) and rank at most \(M_N\).
+\end{lemma}
+\begin{proof}
+At order two every line admits a representation \(cs^u\) with \(s=\pm1\).
+For \(k\ge2\) use Theorem~\ref{thm:windows}. For \(k=1\) take
+\(s=y_0y_1,\ c=s^{u_0}y_0\), and for \(k=0\) take \(s=1,\ c=y_0\).
+Write \(x_i=\ind_{\{i\in X\}}\) and \(z_i=\ind_{\{i\in Z\}}\).
+Since \(T_2(s,u)=1+(s-1)u\), at each positive row weight \(a\)
+factor the affine lift as
+\[
+ p_{ab}+q_{ab}u
+   =\sum_{i=1}^N x_i\left(\frac{p_{ab}}{a}+q_{ab}z_i\right),
+ \qquad p_{ab}=c_{ab},\quad q_{ab}=c_{ab}(s_{ab}-1).
+\]
+This uses at most \(N\) indices per weight because \(\sum_i x_i=a\).
+Only the two rows of weights zero and \(N\) need separate treatment.
+The fractions occur solely in the rank estimate.
+\end{proof}
+
+\section{Rank obstructions modulo four}\label{sec:lower}
+
+\subsection{Lifting a binary rank test}
+We restrict a putative approximant to selected rows and columns.
+The following lemmas explain the order of operations. For an integer
+matrix \(M\) write \(\overline M\) for its reduction over \(\F_2\).
+
+\begin{lemma}\label{lem:lift}
+If binary matrices \(L,R\) satisfy \(L\overline M R=I_d\), then
+\(\rk_{\Q} M\ge d\).
+\end{lemma}
+\begin{proof}
+Lift the entries of \(L,R\) to \(0,1\) in \(\Z\). The product with \(M\)
+between these lifts has determinant one modulo two. Its determinant is
+therefore nonzero over \(\Q\), and multiplication on either side cannot
+increase rank.
+\end{proof}
+
+\begin{lemma}\label{lem:anchor}
+Suppose \(M\) has a last row and last column congruent to one modulo four
+and that its remaining rectangle is congruent to \(J-2B\) modulo four,
+where \(J\) denotes the all-ones matrix and \(B\) is integral.
+If \(L\overline B R=I_d\) over \(\F_2\), then \(\rk_{\Q} M\ge d+1\).
+\end{lemma}
+\begin{proof}
+For each row \(i\) except the last, replace \(M_i\) by
+\((M_{\rm last}-M_i)/2\). Keep the last row unchanged.
+This is left multiplication over \(\Q\). The differences are even, so the
+result \(M'\) is integral. The congruences modulo four now give
+\[
+ \overline{M'}=
+ \begin{pmatrix}\overline B&0\\ e&1\end{pmatrix},\qquad
+ \begin{pmatrix}L&0\\0&1\end{pmatrix}
+ \overline{M'}
+ \begin{pmatrix}R&0\\-eR&1\end{pmatrix}=I_{d+1},
+\]
+where \(e\) is the row of ones. Apply Lemma~\ref{lem:lift} to \(M'\).
+Since left multiplication cannot increase rank, the same lower bound
+holds for \(M\).
+\end{proof}
+
+\subsection{Two diagonal constructions}\label{sec:diagonal}
+
+For a first bound we seek a submatrix of the form \(J-2I_d\) bordered by a row and
+column of ones. Lemma~\ref{lem:anchor} then gives rank at least
+\(d+1\) for every integer approximant modulo four, by taking
+\(L=R=I_d\).
+
+\begin{lemma}\label{thm:staircase}
+For each \(N\ge2\) one matrix \(Y\) belongs to \(\cM_{N,m}\)
+simultaneously for every \(1\le m\le N/2\). Every integer matrix
+\(A\equiv Y\pmod4\) has \(\rk_{\Q}A\ge B_2+N+1\).
+For \(m=1,2\) this exceeds \(g_m\).
+\end{lemma}
+\begin{proof}
+At equal positive weights \(a=b\) put \(Y_{X,Z}=(-1)^{a-1+u}\), and
+put one elsewhere. Every line is alternating or constant, and the
+line at \((m,m)\) has \(u_0=0,\ k=m\) and alternates.
+The converse argument in Theorem~\ref{thm:windows} works for
+all \(m>0\) and gives divisibility. Lemma~\ref{lem:bound} gives
+a nonzero difference.
+
+For \(1\le i\le N\) take the words
+\[
+ X_{i,j}=\{i+1,\ldots,N\}\cup\{j\},\qquad 1\le j\le i,
+\]
+as both rows and columns. Distinct values of \(i\) give different
+weights. At fixed \(i\), the weight is \(a=N-i+1\) and the intersection
+size of two such words is \(a-1\) unless they coincide. The entries
+are therefore negative exactly on the diagonal. There are
+\(\sum_{i=1}^N i=B_2+N\) indices. The empty word supplies the border.
+At the two small orders use \(g_1=N-1\) and \(g_2=B_2-N\), respectively.
+\end{proof}
+
+\begin{remark}\label{cor:order}
+At order two this already gives \(R(N,2)\ge g_2+2N+1\).
+For \(N\ge12\), \(\delta(N,2)=(N-12)(N-1)+4>0\), while direct
+substitution gives \(\delta(N,2)\le0\) for \(4\le N<12\).
+\end{remark}
+
+\subsection{Using entire layers}\label{sec:layers}
+The proof of Lemma~\ref{thm:staircase} only uses \(i\) words
+from layer \(N-i+1\). Using the whole layer will match the
+unrestricted upper bound. For \(1\le a<N\) write
+\[
+ d_a=N-\ind_{\{N\text{ even and }a\text{ even}\}}.
+\]
+
+Ducey et al.~\cite[Section~1, Theorem~1.7]{D} study integral forms
+for subset intersection relations at fixed weights. Here we need
+a binary compression for an affine combination of such relations.
+
+\begin{lemma}\label{lem:layer}
+Fix \(1\le a<N\). On the words of weight \(a\) put
+\(P_a(X,Z)=a-1+|X\cap Z|\). There are binary matrices \(L_a,R_a\)
+with \(L_a\overline P_a R_a=I_{d_a}\).
+\end{lemma}
+\begin{proof}
+Work in \(\F_2\) with \(z_i=\ind_{\{i\in Z\}}\). View the rows as functions of \(Z\).
+For distinct \(i,j\), choose \(a-1\) elements outside \(\{i,j\}\).
+Adjoining \(i\) or \(j\) gives two rows whose difference is \(z_i-z_j\).
+Fix \(j\). From any row \(X\) subtract \(\sum_{i\in X}(z_i-z_j)\)
+to get \(a-1+az_j\).
+
+For odd \(a\) this gives all \(z_j\), whose sum is one.
+For even \(a\) it gives the constant one. If also \(N\) is odd,
+summing \(z_j-z_i\) over all \(i\) gives \(Nz_j-a=z_j\).
+Thus unless both parameters are even we may take the constant one
+and \(z_1,\ldots,z_{N-1}\) in the row space. If both are even take
+one and the \(N-2\) differences \(z_i-z_N\) with \(1\le i\le N-2\).
+
+Each list is independent. In a linear relation, exchange \(i\) with
+\(N\) in the first case or \(N-1\) in the second, keeping the other
+\(a-1\) elements of the column word fixed. Subtracting the evaluations
+isolates the coefficient indexed by \(i\), since the second exchange
+leaves \(z_N\) fixed. Evaluating at any word of weight \(a\) then kills
+the constant coefficient.
+Write these rows as \(L_a\overline P_a\) and take a right inverse.
+\end{proof}
+
+\begin{lemma}\label{lem:extend}
+Suppose a sign matrix \(Y\) contains the rectangle \(J-2B\)
+bordered by ones at a common word, with \(L\overline B R=I_d\).
+Append whole layers \(a\in W\subseteq\{1,\ldots,N-1\}\)
+as rows and columns. Suppose each appended diagonal block has
+entries \((-1)^{a-1+u}\) and every other entry in this extension
+meeting an appended row or column is one.
+Then every integer matrix \(A\equiv Y\pmod4\) has rational rank at least
+\(d+1+\sum_{a\in W}d_a\).
+\end{lemma}
+\begin{proof}
+For \(h=a-1+u\) take an \(h\)-set in Lemma~\ref{lem:truncation}
+on a sufficiently large ground set. At \(j=2\) this gives
+\((-1)^h\equiv1-2h\pmod4\), so we can extend \(B\) by the direct sum
+of the \(P_a\) in the congruence.
+Use the corresponding direct sums of compression matrices from
+Lemma~\ref{lem:layer} and apply Lemma~\ref{lem:anchor}, retaining the border.
+\end{proof}
+
+\begin{proof}[Order one and the simultaneous lower bound in Theorem~\ref{thm:small}]
+At order one, set the diagonal entries at nonempty words to \(-1\)
+and all others to one.
+The test \(0<a=b=u\) defines these positions, so the matrix is invariant.
+Every first difference is even, and the line at \((1,1)\) is \(1,-1\).
+The nonempty words give \(J-2I\) of size \(2^N-1\), bordered by the
+empty word. Lemma~\ref{lem:anchor} forces full rational rank for
+every integer approximant modulo four. The matrix itself gives
+the column-count bound, as for every member of the class.
+
+Now take the single matrix of Lemma~\ref{thm:staircase}.
+Start with the full word, whose diagonal entry is \(-1\), and the
+empty word as border. Append all layers \(1\le a<N\).
+Lemma~\ref{lem:extend} gives rank at least
+\[
+ 2+\sum_{a=1}^{N-1}d_a=M_N-\varepsilon_N .
+\]
+Indeed for \(n\ge0\), summing through \(a=n\) gives
+\(nN-\ind_{\{N\text{ even}\}}\lfloor n/2\rfloor\), by induction on \(n\).
+\end{proof}
+
+\section{Why symmetry costs rank at order two}\label{sec:symmetry}
+
+\subsection{An unrestricted lift at even lengths}
+Let \(N\ge4\) be even. Fix distinct coordinates \(k,l\) and use the
+indicator variables \(x_i,z_i\) of Lemma~\ref{lem:affine}. Expanding
+the products gives
+\begin{equation}\label{eq:centering}
+ u=az_l+x_kb-Nx_kz_l+\sum_{i\ne k,l}(x_i-x_k)(z_i-z_l).
+\end{equation}
+The missing summands are zero. In the affine lift \(p_{ab}+q_{ab}u\)
+the slope is even, so we may drop \(-Nx_kz_l\) and replace \(b\)
+in \(x_kb\) by its parity without changing the residues modulo four.
+
+The term \(p_{ab}+q_{ab}az_l\) needs at most \(N+1\) rank-one
+summands, one for each row weight \(a\). The sum in
+\eqref{eq:centering}, multiplied by \(q_{ab}\), needs \(N-2\) summands
+per proper positive row weight, since \(x_i-x_k\) vanishes on the
+empty and full words. Finally \(q_{ab}x_k\ind_{\{b\text{ odd}\}}\)
+needs only one summand per odd column weight. In each count, after
+fixing the specified weight, the two factors depend on separate
+words. Thus the rank is at most
+\[
+ (N+1)+(N-1)(N-2)+N/2=M_N-\varepsilon_N.
+\]
+The simultaneous lower bound now proves the unrestricted formula.
+At odd lengths the simultaneous bound and Lemma~\ref{lem:affine}
+already give both equalities.
+
+\subsection{An input forcing both affine blocks}
+For even \(N\ge4\), the natural denominator in
+\(L(a,b)=C_0(a,b)+(ab/N)C_1(a,b)\) prevents a direct reduction modulo two.
+We split its powers of two between rows and columns. Write
+\(N=pqn\) with \(n\) odd, \(p>0\) and \(q=p\) or \(2p\), taking
+\(p=q=2\) at \(N=4\). This is possible by successively removing factors of
+four and assigning one factor of two to each of \(p,q\), putting any
+remaining factor of two in \(q\).
+Write
+\[
+ x_p(a)=a/\gcd(a,p),\qquad y_p(a)=p/\gcd(a,p)
+\]
+and similarly for \(q\). If \(x_p(a)\) is even, \(y_p(a),y_q(a)\)
+are odd. If \(x_p(a)\) is odd, so is \(x_q(a)\). Indeed, passing
+from denominator \(p\) to \(2p\) either halves the reduced numerator
+when even or doubles the reduced denominator when the numerator is odd.
+
+Take \(P_{ab}=1\) when \(a=b>0\) and \(x_p(a)\) is even, and zero
+otherwise. Let \(Q\) be the identity on \(H_1\) extended by zeros.
+At \(N=4\) replace its corner on weights \(1,2\) by
+\(\left(\begin{smallmatrix}0&1\\1&1\end{smallmatrix}\right)\).
+Set
+\begin{equation}\label{eq:symmetry}
+ Y_{X,Z}=(-1)^{P_{ab}+Q_{ab}u}.
+\end{equation}
+Every line is constant or alternating and the line at \((2,2)\)
+alternates, so \(Y\in\cM_{N,2}\). For any invariant lift choose
+coefficients by Lemma~\ref{lem:interpolation}, using
+\[
+ C_0\equiv J-2P,\qquad C_1\equiv-2Q,\qquad
+ C_i\equiv0\quad(i\ge2)\pmod4 .
+\]
+
+\begin{lemma}\label{lem:mean}
+For these coefficients \(\rk_{\Q} C_1=N-1\) and \(\rk_{\Q} L=N+1\).
+\end{lemma}
+\begin{proof}
+On \(H_1\), reduction of \(C_1/2\) gives the invertible block of \(Q\).
+For the other rank, scale rows and columns to form the integer matrix
+\[
+ T_{ab}=n y_p(a)y_q(b)L(a,b)
+       =n y_p(a)y_q(b)C_0(a,b)+x_p(a)x_q(b)C_1(a,b).
+\]
+Keep row zero and replace every row \(a>0\) by
+\((T_a-y_p(a)T_0)/2\). The resulting matrix is integral. Modulo two,
+row zero has entries \(y_q(b)\), including \(y_q(0)=1\).
+Every other entry reduces to
+\[
+ y_p(a)y_q(b)P_{ab}+x_p(a)x_q(b)Q_{ab}.
+\]
+For \(N>4\) these rows agree with rows \(1,\dots,N\) of the identity
+by the parity observations and \(x_p(N)=qn\) even.
+At \(N=4\) the only change is the displayed invertible corner,
+since \(x_2(1)=x_2(2)=1\). The full binary rank proves the claim
+by Lemma~\ref{lem:lift}.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:small}]
+For \(N\ge8\), Proposition~\ref{prop:affine} and Lemma~\ref{lem:mean}
+give rank at least \((N+1)+(N-1)^2=M_N\). Lemma~\ref{lem:affine}
+gives the matching upper bound at all lengths. It remains to ensure that
+the higher blocks cannot save rank at \(N=4,6\).
+In either case \(Z_d=C_d\) is supported at \((d,d)\) alone.
+
+For \(N=4\), \(\mathcal D_1=Z_1+2Z_2\). Dividing row \(a\) by \(a\) and
+column \(b\) by \(b\) on \(H_1\) gives \(C_1+C_2/2\) there.
+After division by two and reduction modulo two, only the \((2,2)\)
+entry of \(Q\) can have changed. Either value leaves the corner
+invertible. Thus \(r_1\ge3\), and \(r_0+r_2\ge5\) by \eqref{eq:loss}.
+The rank is at least \(5+3\cdot3=14\) since \(g_2=2\).
+
+For \(N=6\), \(g_2=9,\ g_3=5\) and \(r_3\le1\).
+If \(r_2>0\), \eqref{eq:loss} bounds the total possible loss in the
+first two blocks by \(6(r_2+r_3)\le9r_2+5r_3\).
+Otherwise \(\mathcal D_2=Z_2+\tfrac92 Z_3=0\), so
+\(\mathcal D_1=Z_1+Z_2+\tfrac32 Z_3=Z_1-3Z_3\).
+Dividing rows and columns as before and multiplying by three
+gives \(3C_1-C_3\) on \(H_1\), congruent to \(-2Q\) modulo four.
+Hence \(r_1\ge5\), and \(r_0+r_3\ge7\) suffices.
+This finishes the two exceptional lengths.
+\end{proof}
+
+\section{A symmetry cost at order four}\label{sec:eight}
+
+For \(N=8\) the only fourth difference is on the line \(a=b=4\).
+For \(Y\in\cM_{8,4}\) this difference is nonzero and divisible by 16,
+so Lemma~\ref{lem:bound} forces the entries there to be \(s(-1)^u\)
+for a single sign \(s\). The other lines are unrestricted.
+We first find a lift for every such input, then choose the short
+lines so that every invariant lift has strictly larger rank.
+
+\subsection{Bounding a binary rank by three permutations}\label{sec:eight-free}
+
+Let \(e=\varnothing\). For any sign matrix \(Y\) normalize its empty
+row and column to ones and record negative entries over \(\F_2\) by
+\[
+ Y'_{X,Z}=Y_{X,e}Y_{e,e}Y_{e,Z}Y_{X,Z},\qquad A=(J-Y')/2\bmod 2.
+\]
+The division is over \(\Z\). If \(A\) has rank \(d'\), factor it
+over \(\F_2\) through a space of dimension \(d'\). Take integer
+representatives \(P,Q\) of the two factors. Then \(J-2PQ\) lifts \(Y'\)
+with rational rank at most \(1+d'\). Restore the original signs by
+row and column multiplications. The factors need not be invariant.
+
+For \(Y\in\cM_{8,4}\) the normalizing signs depend only on weights,
+so \(A\) is invariant. Let \(\mathcal L\) be the 70 words of weight
+four and \(O\) the remaining nonempty words, numbering 185.
+In \(\F_2^{\mathcal L}\) set
+\[
+ V=\operatorname{span}\{X\mapsto\ind_{\{T\subseteq X\}}:|T|\le3\}.
+\]
+Every row and every column of \(A\) restricts to a member of \(V\).
+Indeed, when the other weight is four, the binary entry is affine
+in \(u\) by alternation. Otherwise the line has width at most three.
+Interpolate its binary values using integer representatives as in
+Lemma~\ref{lem:interpolation}, then reduce modulo two.
+Each \(\binom ui\) is a sum of containment indicators for \(i\)-sets
+inside the word on the other side.
+
+To bound the rank of \(A\), we will take differences under a small
+group of permutations. On the column side we pay for vectors fixed
+by the group. On the row side we pay for the span of differences.
+We want their \emph{sum} small. The following choice gives a sum of
+53 on the middle layer. Number the ground set from 0 through 7 and take
+\[
+ \tau_0=(0\ 1)(2\ 3),\quad \tau_1=(4\ 5)(6\ 7),\quad
+ \tau_2=(2\ 3)(4\ 6)(5\ 7).
+\]
+Write \(Dv=(v\circ\tau_i-v)_{i=0,1,2}\) and let \(D_O\) be the same
+operator on \(O\). On the middle layer define
+\[
+ V_0=\{v\in V:Dv=0\},\qquad
+ V_1=\operatorname{span}\{v\circ\tau_i-v:v\in V,\ i=0,1,2\}.
+\]
+Applying rank-nullity to \(D\) on the column space of \(A\) gives
+\begin{equation}\label{eq:eight-binary}
+ \rk A\ \le\ \dim V_0+\dim\ker D_O+\rk(DA)
+ \ \le\ 185+\dim V_0+\dim V_1.
+\end{equation}
+For the first inequality, the empty coordinate vanishes and a vector
+in the kernel is determined by its restrictions to \(\mathcal L\)
+and \(O\). For the second, the row of \(DA\) indexed by \(i,X\) is
+\(Z\mapsto A_{X,\tau_i Z}-A_{X,Z}\), by invariance and
+\(\tau_i^2=1\). It vanishes at \(e\) and restricts to \(V_1\)
+on \(\mathcal L\). Its restriction to \(O\) lies in the image of
+\(D_O^{\mathsf T}\), since the permutation matrices of the involutions
+are symmetric. Thus \(\rk(DA)\le\dim V_1+\rk D_O\).
+
+\begin{lemma}\label{lem:eight-dims}
+For these three involutions, \(\dim V_0=13\) and \(\dim V_1=40\).
+\end{lemma}
+\begin{proof}
+\emph{Why thirteen evaluations?}
+The involutions commute, and the eight products
+\(\tau_2^{e_2}\tau_1^{e_1}\tau_0^{e_0}\), \(e_i\in\{0,1\}\),
+are distinct, as one sees by applying them to 0 and 4.
+They generate an elementary abelian group of order eight.
+Encode \(X\) by \(b(X)=\sum_{a\in X}2^a\). For example
+\(15=2^0+2^1+2^2+2^3\) labels \(\{0,1,2,3\}\), fixed by all three
+permutations. Compute the least label among the eight images of
+each four-set. On the 70 points of \(\mathcal L\) this gives the
+following 16 orbit representatives, with three marked for elimination.
+\begin{equation}\label{eq:orbit-list}
+ 15,\ 23,\ 29,\ 51,\ 53,\ 54,\ 60,\ 83,\ 85,\ \boxed{92},\
+ 99,\ 101,\ \boxed{108},\ 113,\ 116,\ \boxed{240}.
+\end{equation}
+
+A vector \(v\in V_0\) is constant on each orbit. Write \(w_x\)
+for its value at label \(x\). The degree restriction gives three
+more equations. In each row below, take all 16 four-sets formed
+by choosing one endpoint of each of the four pairs. Their values
+sum to zero in \(\F_2\). Indeed, for any generating monomial of
+\(V\) some pair is disjoint from its index \(T\), and the two
+choices from this pair contribute equally. Replacing each four-set
+by its orbit representative and cancelling duplicate terms gives
+\begin{equation}\label{eq:orbit-equations}
+\begin{array}{c@{\qquad}rcl}
+(0,2)(1,4)(3,7)(5,6) & w_{92}  &=& w_{51}+w_{53}+w_{54}+w_{60}+w_{83},\\
+(0,2)(1,4)(3,6)(5,7) & w_{108} &=& w_{51}+w_{53}+w_{54}+w_{60}+w_{99},\\
+(0,4)(1,5)(2,6)(3,7) & w_{240} &=& w_{15}+w_{51}+w_{60}.
+\end{array}
+\end{equation}
+For example, the first row gives the multiset
+\[
+ 23,29,54,60,83,85,113,116,\quad 23,29,85,92,51,53,113,116.
+\]
+Thus the unboxed labels determine \(v\).
+
+\emph{Checking the dimensions.}
+Let \(E\) be the \(70\times93\) matrix of containment indicators
+defining \(V\), with rows \(X\) and columns \(T\).
+Set \(E_i(X,T)=E(\tau_i X,T)-E(X,T)\).
+Concatenate these matrices horizontally to obtain \(F\).
+Its column span is \(V_1\).
+The following binary elimination reproduces the dimension checks.
+
+Process columns of \(F\) in increasing order of \((b(T),i)\),
+using the largest label in the support as pivot. Start with an
+empty list. For each column run through the list in insertion
+order, adding a listed vector if its pivot is present. Append
+the remainder if nonzero. Addition of a listed vector is reversible,
+so the list always spans the columns processed so far.
+The 279 columns leave 40 vectors. Clearing the later pivots
+from earlier vectors in reverse order gives 40 vectors with an
+identity submatrix on the pivot coordinates.
+
+To check the reverse bound for \(V_0\), prescribe a unit vector
+on the 13 unboxed labels, compute the three missing entries by
+\eqref{eq:orbit-equations} and extend by constancy on orbits.
+All 13 resulting vectors reduce to zero against the list obtained
+from the columns of \(E\) in increasing order of \(b(T)\). Thus
+they belong to \(V\), are fixed, and restrict to the identity on
+the prescribed coordinates. Lean verifies both identity tests
+and membership of the witnesses by binary addition. It also
+checks the upper bound for \(V_0\) independently by reducing
+every row of \(E\) against the rows of the three \(E_i\) and
+the 13 unboxed rows of \(E\), with pivots ordered by \(255-b(T)\).
+\end{proof}
+
+By \eqref{eq:eight-binary}, \(\rk A\le185+13+40=238\). Restoring
+the signs after lifting the two factors gives \(\Rf(8,4)\le239\).
+
+\subsection{Forcing rank in the invariant blocks}\label{sec:eight-inv}
+
+The invariant upper bound is an instance of Theorem~\ref{thm:upper}.
+Take \(j=4\), so \(t=3\) and the sum in \eqref{eq:upper} vanishes.
+The construction modulo sixteen has rank at most
+\(3\cdot56+2\cdot37=242\), and also works modulo four.
+
+For the reverse inequality define an integer matrix \(Z\) by the
+following blocks indexed by weights. Put identities on layers
+\(1,2,5,6,7,8\), put inclusion and its transpose on \((3,4)\)
+and \((4,3)\), and put intersection size \(u\) on \((4,4)\).
+All other entries are zero. Then \(Y_{X,W}=(-1)^{Z_{X,W}}\)
+belongs to \(\cM_{8,4}\) by its alternating middle line.
+
+Let \(A\) now be an invariant integer lift of this \(Y\). Form \(B\)
+by retaining its empty row and replacing every other row \(X\) by
+\((A_{e,*}-A_{X,*})/2\). This preserves integrality and invariance
+and cannot increase rational rank. Since \((-1)^z\equiv1-2z\pmod4\),
+we have \(B=Z'+2T\), with \(Z'\) obtained by replacing the empty row
+of \(Z\) by ones and \(T\) an invariant integer matrix.
+
+Write \(P_i(a,b),C_i(a,b)\) for the coefficients in \eqref{eq:coeff}
+of \(Z',T\), respectively. The constant empty row uses \(i=0\).
+The inclusion blocks use \(\binom u3\), and the middle block uses
+\(\binom u1\). The identity on layer \(a=1,2\) uses \(\binom ua\).
+For \(a=5,6,7,8\) the identity has the following expansions, in order,
+on its admissible interval.
+\[
+ -4+3u-2\binom u2+\binom u3,\qquad
+ 10-4u+\binom u2,\qquad u-6,\qquad 1.
+\]
+Use the harmonic blocks \emph{before} rescaling in the proof of
+Theorem~\ref{thm:harmonic}. Their entries for \(B\) are
+\begin{equation}\label{eq:eight-raw}
+ \sum_{i=j}^k (P_i(a,b)+2C_i(a,b))
+       \binom{8-i-j}{8-b-j}\binom{a-j}{i-j},
+ \qquad k=\min(a,b,8-a,8-b).
+\end{equation}
+
+The two inclusion blocks exchange the weights 3 and 4, with
+multipliers \(5-j\) and \(4-j\) in degrees \(0\le j\le3\).
+One multiplier is even. Table~\ref{tab:eight} rescales rows and
+columns so both pivots become odd. The order of the weights keeps
+the unknown corrections above the diagonal modulo two, with just one possible
+exception.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{c@{\quad}l@{\quad}l@{\quad}ccc}
+\hline
+\(j\)&Row order&Column order&Double rows&Halve rows&Halve columns\\
+\hline
+0 & 3,4,0,1,2,5,6,7,8 & 4,3,0,1,2,5,6,7,8 & 1,5,7 & 4 & 1,3,5,7\\
+1 & 3,4,1,2,5,6,7 & 4,3,1,2,5,6,7 & --- & 3 & 4\\
+2 & 3,5,2,6,4 & 4,5,2,6,3 & --- & --- & 3\\
+3 & 4,5,3 & 3,5,4 & --- & --- & 4\\
+\hline
+\end{tabular}
+\caption{Minors in the first four harmonic degrees. All entries in the
+table are weights apart from the degree \(j\). In the first two
+degrees we can omit the first row and first column together.}\label{tab:eight}
+\end{table}
+
+Here is the full divisibility test for the table.
+Let \(l_a,r_b\) be twice the listed row and column multipliers,
+so an unchanged weight has value 2. For each row position \(x\)
+and column position \(y\) with weights \(a,b\), take
+\(d_{xy}=8\) if \(y\le x\) and \(4\) otherwise. Set
+\(F_i=l_ar_b\binom{8-i-j}{8-b-j}\binom{a-j}{i-j}\)
+for \(j\le i\le k\), and zero elsewhere. Substitution gives
+\[
+ d_{xy}\mid \sum_{i=0}^4 F_i P_i(a,b)-4\ind_{\{x=y\}},
+ \qquad d_{xy}\mid 2F_i\quad(0\le i\le4),
+\]
+except that the second test may fail at \(i=a=b=4\) in degrees
+zero and one. For instance in degree zero, at \(a=4,b=3\),
+\(l_a=r_b=1\) and \(F_3=4\). At \(a=b=4\), \(F_4=2\),
+so \(2F_4\) is divisible by four but not eight.
+These tests involve only the displayed integers. Lean checks every
+position of the four blocks and of the two shortened minors by
+kernel reduction.
+
+The scaled entries in \eqref{eq:eight-raw} have denominator four
+before cancellation. Thus if \(C_4(4,4)=0\), all four scaled
+matrices are integral and upper triangular with unit diagonal
+modulo two. Their determinants are odd, so their ranks give
+\[
+ \rk_{\Q}B\ge9+7\cdot7+20\cdot5+28\cdot3=242.
+\]
+If \(C_4(4,4)\ne0\), discard the first row and column in each of
+degrees zero and one. The remaining minors still pass both tests.
+This loses at most \(1+7\) in the rank estimate, while degree four,
+with entry \(2C_4(4,4)\), contributes 14.
+Hence every invariant lift has rank at least 242. Together with the
+unrestricted construction this proves Theorem~\ref{thm:eight}.
+For this same input, Theorem~\ref{thm:cutoff} permits an invariant
+lift modulo four whose degree-four block is zero over \(\Q\).
+Its total rank still exceeds \(g_4=14\).
+
+\section{Inclusion on consecutive weight layers}\label{sec:incidence}
+For the lower construction take
+\[
+ \cE=\{X:|X|<m\},\qquad \cB=\{Z:m\le|Z|<2m\},\qquad
+ C_{X,Z}=\ind_{\{X\subseteq Z\}}\quad(X\in\cE,\ Z\in\cB).
+\]
+We will place one copy of \(C\) on rows of weight below \(m\).
+Complements and transposition yield three more rectangles. We need
+independence of the rows after reduction modulo two. Keeping
+all the indicated layers allows the same argument in every characteristic.
+
+For \(2m\le N+1\) the independence also follows from the strong
+shattering criterion of Moran and Rashtchian~\cite[Lemma~16(2)]{MR}.
+For any set of size below \(m\), fixing \(m\) ones outside that set and
+all other outside coordinates to zero realizes all patterns within the
+band. Amireddy et al.~\cite[Claim~3.2.3]{A} give a detection argument
+for polynomials of degree at most \(m-1\) on consecutive layers.
+We include the short alternating-sum proof for the precise rectangular
+matrix needed here.
+
+\begin{theorem}\label{thm:incidence}
+If \(2m\le N+1\), the rows of \(C\) are linearly independent over every
+field. In particular \(C\) has a right inverse over that field.
+\end{theorem}
+\begin{proof}
+Let \(b_A\) be coefficients over the field and put
+\(F(X)=\sum_{A\in\cE,\ A\subseteq X} b_A\). A dependence of the rows
+gives \(F=0\) on \(\cB\). We first descend in weight to prove \(F=0\)
+on \(\cE\).
+
+Take \(|X|<m\), assuming the assertion at larger weights below \(m\).
+Choose a set \(P\) of \(m\) elements disjoint from \(X\). This is possible
+because \(|X|\le m-1\) and \(2m\le N+1\). Then
+\begin{equation}\label{eq:descent}
+ \sum_{T\subseteq P}(-1)^{|T|} F(X\cup T)=0.
+\end{equation}
+For each \(A\) choose \(i\in P\setminus A\). Pair \(T\) not containing \(i\)
+with \(T\cup\{i\}\). The two inclusion tests for \(A\) have the same
+outcome, and the signs cancel. This proves \eqref{eq:descent} coefficient
+by coefficient. Every nonempty \(T\) gives a weight strictly larger than
+\(|X|\) and below \(2m\). Thus \(F(X\cup T)=0\) by the hypothesis on \(\cB\)
+or by descent. The empty set therefore gives \(F(X)=0\).
+
+Now ascend in weight over \(A\in\cE\). The equation \(F(A)=0\)
+contains \(b_A\) with coefficient one, and the other coefficients have
+already vanished on proper subsets. Thus the dependence is trivial.
+Full row rank gives a surjective linear map and hence a right inverse.
+\end{proof}
+
+\subsection{The four rectangles}
+Let \(m\ge1\) and \(4m\le N\). Write \(\cE^*,\cB^*\) for the families
+of complements of members of \(\cE,\cB\). First put \(Y_{X,Z}=1\)
+everywhere. Change the following entries to \(-1\).
+\begin{itemize}
+\item For \(X\in\cE\) and \(Z\in\cB\), change the entry if \(X\subseteq Z\).
+\item Make the same change at the transposed position, at the position
+with both sets complemented, and at its transpose.
+\end{itemize}
+Finally set \(Y_{X,Z}=(-1)^{|X\cap Z|}\) when \(|X|=|Z|=2m\).
+These rules use only weights and intersection size. In particular,
+\(X\subseteq Z\) is tested by \(u=a\), and \(Z\subseteq X\) by \(u=b\).
+
+\begin{lemma}\label{lem:witness}
+This matrix belongs to \(\cM_{N,m}\) and is symmetric under transposition.
+\end{lemma}
+\begin{proof}
+The rule is symmetric in the two words.
+Each of the four rectangles touches a weight outside \([m,N-m]\).
+Thus every line with \(k\ge m\) is constant one except the line at
+\((2m,2m)\). There \(u_0=0\), \(k=2m\), and the signs alternate.
+The converse in Theorem~\ref{thm:windows} gives divisibility for
+every \(m>0\). Lemma~\ref{lem:bound} gives a nonzero difference on
+the alternating line.
+\end{proof}
+
+\begin{lemma}\label{lem:blocks}
+Choose any \(U\) of weight \(2m\). Select the rows in
+\((\cE,\cE^*,\cB,\cB^*,\{U\})\) and the columns in
+\((\cB,\cB^*,\cE,\cE^*,\{U\})\), in the indicated order.
+On this submatrix the row and column of \(U\) consist of ones,
+and the remaining part is \(J-2B\) with
+\[
+ B=\operatorname{diag}(C,C,C^{\mathsf T},C^{\mathsf T}).
+\]
+\end{lemma}
+\begin{proof}
+The four families have disjoint weight ranges and avoid weight \(2m\)
+because \(4m\le N\). Ordering each complemented family by its original
+members gives the same inclusion tests. The transposed rectangles
+give the two transposes. Every other selected entry is one, including
+\(Y_{U,U}=(-1)^{2m}\).
+\end{proof}
+
+\subsection{Using the alternating layer}
+
+\begin{lemma}\label{lem:middle}
+Put \(t=N-2m-2\). One can add \(t\) rows and \(t\) columns of weight
+\(2m\) just before \(U\) in Lemma~\ref{lem:blocks}. The row and column
+of \(U\) still consist of ones, and \(B\) becomes
+\(B'=\operatorname{diag}(B,I_t)\).
+\end{lemma}
+\begin{proof}
+Choose \(V\subseteq U\) with \(|V|=2m-2\) and distinct
+\(c,d\in U^c\). This is possible since \(N-2m\ge2\). Use
+\(S=U^c\setminus\{c,d\}\), of size \(t\), to index the new rows and columns
+\[
+ X_i=V\cup\{c,i\},\qquad Z_j=V\cup\{d,j\}\qquad(i,j\in S).
+\]
+Both words have weight \(2m\), so their entries against the original
+four families are one by Lemma~\ref{lem:blocks}. Each meets \(U\) in
+\(V\), of even size. Finally,
+\[
+ |X_i\cap Z_j|=2m-2+\ind_{\{i=j\}},\qquad
+ Y_{X_i,Z_j}=1-2\ind_{\{i=j\}}.
+\]
+This gives the claimed identity block, including the case \(t=0\).
+\end{proof}
+
+Figure~\ref{fig:blocks} shows \((J-Y)/2\) with the new block. The row
+of \(U\) is zero here. In Lemma~\ref{lem:anchor} the last row of the
+approximant is kept unchanged, so the bottom right entry of
+\(\overline{M'}\) is one.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.27cm,y=-.62cm,every node/.style={font=\small}]
+\foreach \x/\w/\y/\h/\lab in {0/2/0/1/C,2/2/1/1/C,4/1/2/2/C^{\mathsf T},5/1/4/2/C^{\mathsf T},6/1/6/1/I_t}{
+ \fill[black!12] (\x,\y) rectangle ++(\w,\h);
+ \node at (\x+.5*\w,\y+.5*\h) {\(\lab\)};
+}
+\draw[thick] (0,0) rectangle (7.65,7.65);
+\foreach \x in {2,4,5,6}{\draw[thin,black!50] (\x,0)--(\x,7.65);}
+\foreach \y in {1,2,4,6}{\draw[thin,black!50] (0,\y)--(7.65,\y);}
+\draw[thick] (7,0)--(7,7.65) (0,7)--(7.65,7);
+\foreach \x/\lab in {1/\cB,3/\cB^*,4.5/\cE,5.5/\cE^*,6.5/Z_j,7.325/U}{
+ \node at (\x,-.45) {\(\lab\)};
+ \node at (\x,7.325) {\(0\)};
+}
+\foreach \y/\lab in {.5/\cE,1.5/\cE^*,3/\cB,5/\cB^*,6.5/X_i,7.325/U}{
+ \node[anchor=east] at (-.1,\y) {\(\lab\)};
+}
+\foreach \y in {.5,1.5,3,5,6.5}{\node at (7.325,\y) {\(0\)};}
+\end{tikzpicture}
+\caption{Selected part of \((J-Y)/2\), drawn schematically. Different row
+and column orders place all four incidence rectangles on the diagonal.
+A star denotes complements. Blank rectangles are zero. The rows \(X_i\)
+and columns \(Z_j\) give \(I_t\). The last row and column use the same word
+\(U\).}\label{fig:blocks}
+\end{figure}
+
+\begin{lemma}\label{lem:compress}
+For the rectangle \(B\) of Lemma~\ref{lem:blocks}, there exist binary
+matrices \(L,R\) with \(L\overline B R=I_{4S_m}\). For \(B'\) in
+Lemma~\ref{lem:middle} the corresponding identity has size \(4S_m+t\).
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:incidence} choose \(P\) with \(\overline C P=I_{S_m}\).
+Put \(V=\operatorname{diag}(\overline C,\overline C)\) and
+\(Q=\operatorname{diag}(P,P)\). We have \(VQ=I_{2S_m}\). Take
+\(L=\operatorname{diag}(I_{2S_m},Q^{\mathsf T})\) and
+\(R=\operatorname{diag}(Q,I_{2S_m})\). The two resulting diagonal blocks
+are \(VQ\) and its transpose. Append \(I_t\) as a diagonal block to both
+\(L\) and \(R\) to handle \(B'\).
+\end{proof}
+
+\begin{theorem}\label{thm:lower}
+For \(m\ge1\) and \(4m\le N\) there is a matrix \(Y\in\cM_{N,m}\)
+such that any integer matrix \(A\equiv Y\pmod4\) has
+\(\rk_{\Q} A\ge4S_m+N-2m-1\).
+\end{theorem}
+\begin{proof}
+Use the matrix of Lemma~\ref{lem:witness}. Restrict \(A\) to the rows
+and columns of Lemma~\ref{lem:middle}. Lemmas~\ref{lem:compress}
+and~\ref{lem:anchor} give this submatrix rank at least
+\(4S_m+t+1=4S_m+N-2m-1\). Restriction cannot increase rank.
+\end{proof}
+
+
+\begin{proof}[Proof of \eqref{eq:budget}]
+Use the direct count following Theorem~\ref{thm:upper} at \(j=2\),
+where \(S_2=N+1\), and apply either bound to the witness of
+Theorem~\ref{thm:lower}.
+\end{proof}
+
+\begin{theorem}\label{thm:ends}
+For \(1\le m\le N/2\) there is a \(Y\in\cM_{N,m}\) such that
+every integer matrix \(A\equiv Y\pmod4\) has \(\rk_{\Q}A\ge2S_m+1\).
+If \(N<4m\), then \(g_m\le2S_m\) and \(\delta<0\).
+\end{theorem}
+\begin{proof}
+Start with ones. For words of weight outside \([m,N-m]\) set their
+diagonal entries to \(-1\). These positions lie on lines without a
+window, and equality of the two words is detected by \(a=b=u\).
+At \(a=b=m\) put \(Y_{X,Z}=(-1)^{m+u}\). This line alternates, giving
+membership as before. The words of weight below \(m\) and their complements give
+\(2S_m\) indices, with a border supplied by any word of weight \(m\).
+Its own diagonal entry is \((-1)^{2m}=1\).
+
+If \(N<4m\), then \(mB_m=(N-m+1)B_{m-1}\le3mB_{m-1}\), whence
+\(g_m\le2B_{m-1}\le2S_m\). Also
+\[
+ N^2+3N\le4mN+2N<8m(N-m)+8m
+\]
+since \(N+1\le4m\) and \(N\le2(N-m)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the construction of Theorem~\ref{thm:lower}, now with
+\(W=\{2m+1,\ldots,N-2m\}\). No row or column used in
+Figure~\ref{fig:blocks} has weight in \(W\). Set the entries on each
+equal-weight block in \(W\) to \((-1)^{a-1+u}\), and all other entries
+meeting those weights to one. The new lines are alternating or constant.
+The alternating line at \((2m,2m)\) is unchanged, so the matrix still
+belongs to \(\cM_{N,m}\). Lemma~\ref{lem:extend} adds
+\(\sum_{a\in W} d_a=E_{N,m}\) to the lower bound, by subtracting
+the sum formula of Section~\ref{sec:layers} at \(2m\) from that at \(N-2m\).
+This part uses no primality assumption. The upper bound comes from
+Theorem~\ref{thm:upper} at \(j=2\). Subtracting the endpoints gives
+the stated width.
+\end{proof}
+
+\section{The exceptional window at order three}\label{sec:cubic}
+
+\subsection{Why only four weights matter}
+For four signs the condition
+\(8\mid y_0-3y_1+3y_2-y_3\) is equivalent to
+\[
+ (y_0=y_2,\ y_1=y_3)\qquad\text{or}\qquad
+ (y_0=y_3,\ y_1=y_2).
+\]
+Indeed zero forces \(y_0-y_3=3(y_1-y_2)=0\), and either extremum
+forces alternation. The converse follows by substitution.
+If two adjacent windows are admissible, a nonconstant palindrome
+in either position is impossible. Its three signs in the overlap
+have different endpoints and are neither all equal nor alternating.
+The other window could only be a palindrome, but that would require
+the unequal adjacent pair of the overlap to be equal.
+Thus a line with \(k\ge4\) has period two.
+
+Use the affine lift on every line of period two. On the remaining
+lines interpolate exactly through the first three entries, or through
+all entries if there are fewer. A nonperiodic line of width three has
+third difference zero, so its quadratic interpolant also matches the
+fourth entry. This gives \eqref{eq:coeff} with \(C_i=0\) for \(i>2\)
+and \(C_2=0\) on \(H_4\times H_4\).
+The only weights of \(H_2\) outside \(H_4\) are \(2,3,N-3,N-2\)
+when \(N\ge8\). Hence \(r_2\le8\), by splitting off these rows and
+columns as in Theorem~\ref{thm:upper}. The rank is at most
+\[
+ (N+1)+(N-1)^2+8g_2=M_N+8g_2=5N^2-13N+2=C_N .
+\]
+
+\subsection{Two binary rectangles}
+The factor eight suggests using each of the four weights once
+as a row weight and once as a column weight. For \(N\ge15\)
+the partner weights \(6,7,N-6,N-7\) are distinct and disjoint from
+these four. Table~\ref{tab:cubic} gives the two basic rectangles.
+In both rows, compute \(\binom u2\) in the integers before reducing modulo two.
+
+\begin{table}[htbp]\centering
+\begin{tabular}{ccccc}
+\hline
+weights & signs in order of \(u\) & \((1-Y)/2\bmod 2\)
+  & binary rank, odd \(N\) & even \(N\)\\
+\hline
+\(2,6\) & \(+,+,-\) & \(\binom u2\) & \(\ge B_2\) & \(\ge B_2\)\\[2pt]
+\(3,7\) & \(-,+,+,-\) & \(1+u+\binom u2\) & \(\ge B_2\) & \(\ge B_2-N\)\\
+\hline
+\end{tabular}
+\caption{Two sign patterns and the binary ranks used in the lower
+bound. Each contributes four copies, from transposition and simultaneous
+complementation. The second pattern uses the exceptional palindrome.}
+\label{tab:cubic}
+\end{table}
+
+\begin{lemma}\label{lem:cubicrank}
+The binary formulas in Table~\ref{tab:cubic} give the stated rank
+bounds for \(N\ge8\) in the first row and \(N\ge9\) in the second.
+\end{lemma}
+\begin{proof}
+Work over \(\F_2\). Label vertices by \(p_i\) and unordered pairs by
+\(q_{ij}=q_{ji}\), putting \(q_{ii}=0\). Suppose
+\[
+ F(X)=\sum_{i\in X}p_i+\sum_{\{i,j\}\subseteq X} q_{ij}
+\]
+is constant on the \(h\)-sets, \(2\le h\le N-2\), where the second
+sum is over pairs of distinct vertices. Fix \(i\ne j\) and adjoin
+\(i\) or \(j\) to a common \((h-1)\)-set disjoint from them.
+Subtracting the evaluations and exchanging \(t\) and \(u\) in
+the common set shows
+\begin{equation}\label{eq:swap}
+ q_{it}-q_{jt}=w_{ij}\quad(t\ne i,j),\qquad
+ p_i-p_j+(h-1)w_{ij}=0 .
+\end{equation}
+Indeed, the other \(h-2\) vertices can avoid \(i,j,t,u\).
+
+For the first rectangle take a row dependence \(q\).
+It says \(F=0\) with \(h=6,\ p=0\). Then \(w_{ij}=0\) for every pair,
+so all pair labels are equal. As \(\binom62=15\) is odd, they vanish.
+This proves the first bound. It is also the case \(t=2,k=6,p=2\)
+of Wilson's rank formula for inclusion matrices~\cite[Theorem~1]{W},
+since \(\binom62,\binom51,\binom40\) are all odd.
+
+For the second rectangle let \(A_h\) be the evaluation matrix of \(F\)
+on \(h\)-sets, with \(N+B_2\) columns. Let \(G\) be \(A_3\) with
+the vertex columns complemented. The second binary rectangle equals
+\(G A_7^{\mathsf T}\), since the number of vertices in a 7-set outside
+a given 3-set is \(7-u\) and there are \(\binom u2\) common pairs.
+
+We prove \(\rk A_7\ge B_2\) for both parities and \(\rk G\ge B_2\) for even \(N\).
+In either kernel \(F\) is constant on the relevant layer, with value
+zero for \(A_7\) and \(\sum_i p_i\) for \(G\). Since \(h\) is odd,
+all \(p_i=P\) by \eqref{eq:swap}.
+A kernel vector is determined by the \(N-1\) pair labels incident with
+a fixed vertex \(r\) and one more label avoiding \(r\). To see this,
+suppose these \(N\) labels vanish. Taking \(t=r\) gives \(w_{ij}=0\)
+for \(i,j\ne r\), so every label avoiding \(r\) equals the extra one.
+Thus \(q=0\), and \(P=0\) follows from \(7P=0\) or \(3P=NP=0\),
+respectively. Rank-nullity gives the two estimates. For even \(N\),
+the product therefore has rank at least \(2B_2-(N+B_2)=B_2-N\).
+
+For odd \(N\), append to \(G\) the \(N\) rows testing the sums
+\(\sum_j q_{ij}\) and one row testing the sum of all labels.
+These rows annihilate \(A_7^{\mathsf T}\), since each vertex of a 7-set
+lies in six of its pairs and \(7+\binom72=28\).
+The augmented matrix has trivial kernel. In fact, summing
+\eqref{eq:swap} over \(t\ne i,j\) gives \((N-2)w_{ij}=0\) by the
+vertex tests, so all pair labels equal some \(Q\).
+Now \(3P+3Q=NP\) implies \(Q=0\), and the last test gives \(P=0\).
+Thus adjoining these rows leaves the product rank unchanged while
+making the left factor injective. This proves the bound \(B_2\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cubic}]
+For \(N\ge15\) start with ones, insert the two rectangles in
+Table~\ref{tab:cubic}, and also insert their simultaneous complements
+and all four transposes. Complementation preserves the pattern in
+the shifted variable \(u-u_0\), since the new intersection size is
+\(N-a-b+u\) on the original low weights. This defines invariant entries.
+On the remaining positive weights, including \(N\), use the diagonal
+blocks from Lemma~\ref{thm:staircase}. In particular \((4,4)\)
+supplies an alternating line. The \(2,6\) rectangle has no window and
+the \(3,7\) rectangle has zero difference. The resulting matrix belongs
+to \(\cM_{N,3}\).
+
+In \((J-Y)/2\) the eight rectangles form a direct sum after reordering.
+Each binary matrix of rank \(b\) can be compressed to \(I_b\) by
+left and right multiplication, by choosing a basis of the image,
+preimages of its vectors and a left inverse on the image.
+The full word adds a scalar one, and the empty word supplies the border.
+The remaining \(N-9\) proper positive layers each contribute \(N\) in
+Lemma~\ref{lem:extend}, less one when both the layer and \(N\) are even.
+For even \(N\) the eight omitted weights include exactly four even ones,
+\(2,6,N-2,N-6\). Thus only \(N/2-5\) of the remaining layers lose one.
+The rectangle rank bounds, these layers and the two border terms give each lift the lower bound
+\[
+ 8B_2+(N-9)N+2-\ind_{\{N\text{ even}\}}(4N+N/2-5)
+ = C_N-\ind_{\{N\text{ even}\}}(4N+N/2-5).
+\]
+
+To check the crossing, \(6(g_3-C_N)\) at \(N=34+x\) equals
+\(x^3+66x^2+1103x+498\), positive for \(x\ge0\).
+For \(15\le N\le33\) direct substitution gives
+\(C_N-\ind_{\{N\text{ even}\}}(4N+N/2-5)>g_3\).
+For \(12\le N\le14\), \(4S_3>g_3\) suffices by Theorem~\ref{thm:lower}.
+For \(6\le N\le11\) use \(M_N-\varepsilon_N>g_3\) from
+Theorem~\ref{thm:small}. These finite comparisons are checked by
+integer reduction in Lean.
+\end{proof}
+
+\section{Resolving the comparison}\label{sec:transition}
+
+Write \(p=N-m+1\) and \(r=N-2m+1\) in this section.
+We first estimate the cost of the extreme weights.
+For background on binomial tail-to-mass ratios, see
+Zhu, Li and Hayashi~\cite[Section~2.1, Theorem~2.1]{ZLH}.
+
+\begin{lemma}\label{lem:volume-estimate}
+For \(4m\le N\) one has
+\begin{equation}\label{eq:sandwich}
+ (N-2m+2) S_m\le m B_m\le (N-2m+3)S_m .
+\end{equation}
+If also \(m\ge1\), then
+\begin{equation}\label{eq:gap}
+ (N-m+1)g_m=(N-2m+1)B_m.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Both inequalities are equalities at \(m=0\). Suppose \eqref{eq:sandwich} holds at \(m\)
+and \(4(m+1)\le N\). The left inequality gives \(2S_m\le B_m\) for
+\(m>0\) since \(N-2m+2\ge2m\). The same bound holds at \(m=0\).
+Substitute \(S_{m+1}=S_m+B_m\) and
+\((m+1)B_{m+1}=(N-m)B_m\) into the two desired inequalities at \(m+1\).
+The first becomes \((N-2m)S_m\le mB_m\). The second becomes
+\((m-1)B_m\le(N-2m+1)S_m\), which follows by subtracting \(B_m\ge2S_m\)
+from the upper estimate for \(mB_m\). This proves \eqref{eq:sandwich}.
+For \eqref{eq:gap} use \(mB_m=(N-m+1)B_{m-1}\).
+\end{proof}
+
+\begin{lemma}\label{lem:binomial}
+If \(N\ge40\) and \(4\le m\le N/4\), then \(B_m>(N+1)^3\).
+\end{lemma}
+\begin{proof}
+The binomial coefficients do not decrease from index \(4\) through \(m\).
+Writing \(N=40+t\), expand
+\(N(N-1)(N-2)(N-3)-24(N+1)^3\).
+Using \(t^i\ge0\) for \(1\le i\le4\) in this expansion gives a positive
+lower bound, proving the claim at index \(4\).
+\end{proof}
+
+\subsection{Controlling the remainder}
+
+\begin{lemma}\label{lem:remainder}
+For \(4m\le N\) define \(e_m=mB_m-(r+1)S_m\). Then \(0\le e_m\le S_m\)
+and
+\begin{equation}\label{eq:error}
+ \begin{aligned}
+ re_m+2S_m &\le2mS_m &&\text{for }4m\le N,\\
+ 2mS_m &\le re_m+5S_m &&\text{for }6m\le N.
+ \end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first bounds are \eqref{eq:sandwich}. Prove \eqref{eq:error}
+by induction on \(m\) at fixed \(N\). Both sides vanish at \(m=0\).
+At the step to \(m+1\), write \(S=S_m\) and \(e=e_m\). The factor \(r\)
+decreases by two. From \(S_{m+1}=S+B_m\) and
+\((m+1)B_{m+1}=(N-m)B_m\) we obtain
+\[
+ e_{m+1}=e+2S.
+\]
+For the first inequality at \(m+1\), substitute these formulas and
+\(mB_m=(r+1)S+e\). The result is
+\((r-4)e\le (2m+6)S\), which follows from the first inequality at \(m\).
+
+For the second inequality assume \(6(m+1)\le N\).
+The same substitution reduces it to
+\((2m+3)S+4e\le re+3B_m\).
+By induction \(2mS\le re+5S\), so it suffices that
+\(8S+4e\le3B_m\). Indeed \(e\le S\) and \(4S\le B_m\), the latter
+by \eqref{eq:sandwich} for \(m>0\) and by \(S_0=0\) otherwise.
+\end{proof}
+
+\begin{lemma}\label{lem:identity}
+For \(1\le m\le N/4\),
+\begin{equation}\label{eq:identity}
+ mp(g_m-4S_m)=(\delta+2)S_m+re_m-2mS_m.
+\end{equation}
+In particular, if \(\delta\le0\) then \(g_m\le4S_m\).
+\end{lemma}
+\begin{proof}
+By \eqref{eq:gap}, \(mpg_m=rmB_m=r(r+1)S_m+re_m\).
+Expand \(r(r+1)+2m-4mp=\delta+2\) and use the first inequality
+in \eqref{eq:error}.
+\end{proof}
+
+The first estimate in \eqref{eq:error} thus settles \(\delta\le0\).
+The second will leave a factor \(\delta-3\), so we first rule out
+\(1,2,3\) and check the stronger length requirement.
+
+\begin{lemma}\label{lem:residues}
+If \(m\le N\) and \(\delta>0\), then \(\delta\ge4\).
+If also \(4\le m\le N/4\), then \(6m\le N\).
+\end{lemma}
+\begin{proof}
+The integer \(\delta\) is even. Suppose \(\delta=2\). With
+\(x=2N-8m+3\) and \(y=4m-1\), expansion gives
+\[
+ x^2-2y^2=15.
+\]
+Reducing modulo three forces both \(x\) and \(y\) to be divisible
+by three. Then nine divides the left side but cannot divide \(15\).
+This excludes the last positive possibility below four.
+
+For the second assertion put \(N=4m+k\). If \(0\le k<2m\), substituting
+in \eqref{eq:delta} and using \(k^2\le4m^2\) and \(4m\le m^2\)
+contradicts \(\delta>0\).
+\end{proof}
+
+\subsection{Covering the cost of the interior}
+
+\begin{lemma}\label{lem:quartic}
+If \(N\ge40\) and \(6\le m\le N/4\), then \(B_m>(N+1)^4\).
+\end{lemma}
+\begin{proof}
+It suffices to check \(m=6\) by monotonicity up to \(m\).
+Write \(N=40+k\). Expanding
+\(N(N-1)\cdots(N-5)-720(N+1)^4\)
+and using \(k^i\ge0\) for \(1\le i\le6\) gives strict positivity.
+\end{proof}
+
+\begin{theorem}\label{thm:cost}
+If \(4\le m\le N/4\) and \(\delta>0\), then
+\(4S_m+r(N+1)<g_m\).
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:residues} gives \(6m\le N\). For \(N<40\) this leaves
+\(4\le m\le6\). We check the assertion directly for each such \(m\)
+and each \(N\) from \(6m\) through \(39\), discarding a pair only if
+\(\delta\le0\). The check evaluates \(S_m\) and \(g_m\) from their
+definitions by kernel reduction.
+
+Now suppose \(N\ge40\). The second inequality of \eqref{eq:error}
+and \eqref{eq:identity} give
+\[
+ mp(g_m-4S_m)\ge(\delta-3)S_m.
+\]
+We want \(aS_m\) to fit within this lower bound and exceed
+\(mp\,r(N+1)\). We choose a positive integer \(a\) with
+\[
+ a+3\le\delta,\qquad p^2r(N+1)<a B_m.
+\]
+If \(m\ge6\), take \(a=1\). This works by Lemmas~\ref{lem:residues}
+and~\ref{lem:quartic}, since \(p^2r\le(N+1)^3\).
+If \(m=4\) or \(5\), then \(8m\le N\) and \(8m(N-m+1)\le N^2\).
+Here \(\delta\ge3N\), so \(a=N+1\) meets the first requirement.
+Lemma~\ref{lem:binomial} gives the second.
+In both cases \(mB_m=pB_{m-1}\le pS_m\), so
+\[
+ mp^2r(N+1)<amB_m\le apS_m .
+\]
+Cancel \(p\) to obtain \(mp\,r(N+1)<aS_m\le mp(g_m-4S_m)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Primality of \(m+1\) excludes \(m=3\).
+For \(m=1,2\), Lemma~\ref{thm:staircase} gives the obstruction.
+For \(2m\le N<4m\), Theorem~\ref{thm:ends} gives both \(\delta<0\)
+and the obstruction.
+
+It remains to take \(m\ge4\) and \(4m\le N\). If \(\delta>0\),
+Theorem~\ref{thm:cost} puts the upper bound in \eqref{eq:budget}
+below \(g_m\). If \(\delta\le0\), Lemma~\ref{lem:identity} gives
+\(g_m\le4S_m\). Theorem~\ref{thm:lower} forces rank at least
+\(4S_m+N-2m-1>g_m\) even for unrestricted approximants.
+This proves both equivalences.
+\end{proof}
+
+\begin{remark}\label{rem:scope}
+The obstruction when \(m\le2\) or \(\delta\le0\) uses only
+\(1\le m\le N/2\), without a prime condition.
+In the approximation case of Theorem~\ref{thm:exact}, Theorem~\ref{thm:upper}
+at \(j=2\) also covers matrices for which all differences vanish.
+\end{remark}
+
+\begin{example}\label{ex:short}
+At \((N,m)=(26,4)\) we have \(\delta=18\), and
+Theorem~\ref{thm:main} gives \(R\le12\,144<12\,350=g_4\).
+\end{example}
+
+\section{Comparison with the critical ratio}\label{sec:ratio}
+Put \(T=8m(N-m)\). For \(4m\le N\), the cutoff \(N^2+3N-8m\) for
+\(T\) lies between \(N^2\) and \(N^2+4N\). For \(2m\le N<4m\)
+and \(m\ge2\), \(T\) already meets the upper threshold.
+These two sufficient tests lead to a comparison in terms of \(m/N\).
+
+\begin{theorem}[Two sufficient conditions]\label{thm:transition}
+Let \(1\le m\le N/2\).
+\begin{enumerate}
+\item If \(T\le N^2\), \(m\ge4\) and \(m+1\) is prime,
+every invariant sign matrix satisfying the divisibility condition in
+Definition~\ref{def:class} has an invariant integer approximant modulo
+four of rational rank below \(g_m\).
+\item If \(T\ge N^2+4N\), some \(Y\in\cM_{N,m}\) forces
+rational rank above \(g_m\) for all integer approximants modulo four.
+\end{enumerate}
+For fixed \(N\) there is at most one integer \(1\le m\le N/2\) with
+\(N^2<T<N^2+4N\).
+\end{theorem}
+\begin{proof}
+For \(4m\le N\) we have
+\[
+ \delta=N^2-T+(3N-8m),\qquad N\le3N-8m<4N .
+\]
+Thus the first test gives \(\delta>0\) and the second \(\delta<0\).
+Use Theorem~\ref{thm:exact} and Remark~\ref{rem:scope}.
+For \(N<4m\), Theorem~\ref{thm:ends} gives the obstruction directly.
+In fact, for \(2m\le N\le4m\) and \(m\ge2\) we have \(T\ge N^2+4N\).
+Indeed, write \(N=2m+k\) with \(0\le k\le2m\). Then
+\[
+ T-N^2-4N=4m^2+4mk-k^2-8m-4k\ge0
+\]
+by \(k^2\le2mk\) and \(m\ge2\).
+
+If \(N<4\) there is at most one positive order with \(2m\le N\).
+For \(N\ge4\) an order in the open interval must satisfy \(4m\le N\),
+by the preceding estimate for \(m\ge2\) and directly for \(m=1\).
+For any integers \(0\le u<v\le N/4\) we have
+\[
+ 8v(N-v)-8u(N-u)=8(v-u)(N-u-v)\ge4N .
+\]
+This proves uniqueness throughout \(1\le m\le N/2\).
+\end{proof}
+
+Figure~\ref{fig:decision} summarizes Theorem~\ref{thm:exact} on the
+\(\delta\)-axis. The next two examples lie between the thresholds for \(T\).
+
+\begin{example}\label{ex:window}
+Both \((N,m)=(40,6)\) and \((189,28)\) satisfy
+\(N^2<8m(N-m)<N^2+4N\) and the hypotheses of
+Theorem~\ref{thm:exact}. For the first pair \(\delta=40\) and \(R<g_m\).
+For the second \(\delta=0\) and \(R>g_m\).
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=.92cm,every node/.style={font=\small}]
+ \draw[thick,<-] (-5,0)--(-1.65,0);
+ \draw[thick,->] (1.65,0)--(5,0) node[right]{\(\delta\)};
+ \draw[densely dashed] (-1.65,0)--(1.65,0);
+ \foreach \x/\d in {-1.65/0,1.65/4}{
+  \fill (\x,0) circle (2.4pt);
+  \node at (\x,-.38) {\(\d\)};
+ }
+ \foreach \x/\d in {-0.825/1,0/2,0.825/3}{
+  \draw[thick] (\x-.07,-.09)--(\x+.07,.09) (\x-.07,.09)--(\x+.07,-.09);
+  \node at (\x,-.38) {\(\d\)};
+ }
+ \node[anchor=east] at (-5.12,0) {\(m\ge4\)};
+ \node[anchor=east] at (-5.12,-1.07) {\(m=1,2\)};
+ \node at (0,-1.07) {\(R(N,m)>g_m\) for every \(N\ge2m\)};
+ \node at (-3.35,.45) {\(R(N,m)>g_m\)};
+ \node at (0,.45) {Excluded};
+ \node at (3.35,.45) {\(R(N,m)<g_m\)};
+\end{tikzpicture}
+\caption{Theorem~\ref{thm:exact} for prime \(m+1\) and \(N\ge2m\).
+For \(m\ge4\), zero lies on the obstruction side and four on
+the approximation side. Lemma~\ref{lem:residues} excludes the three
+intervening integers. At orders one and two the obstruction holds
+regardless of the sign of \(\delta\).}
+\label{fig:decision}
+\end{figure}
+
+For a description in terms of a ratio, put \(\ac=(1-1/\sqrt2)/2\).
+
+\begin{lemma}\label{lem:root}
+For \(2m\le N\), the inequalities \(m\le\ac N\) and \(m\ge\ac N\)
+are equivalent, respectively, to \(8m(N-m)\le N^2\) and
+\(8m(N-m)\ge N^2\).
+\end{lemma}
+\begin{proof}
+Write \(\ac=(2-\sqrt2)/4\). Compare the nonnegative quantities
+\(2N-4m\) and \(\sqrt2 N\) by squaring and expanding.
+\end{proof}
+
+\begin{corollary}\label{thm:critical}
+Suppose \(4\le m\le N/2\) and \(m+1\) is prime.
+If \(m\le\ac N\), then \(R(N,m)<g_m\).
+If \(m\ge\ac N+1\), then \(R(N,m)>g_m\), and some \(Y\in\cM_{N,m}\)
+forces rank above \(g_m\) even without invariance of the approximant.
+\end{corollary}
+\begin{proof}
+The first assertion follows from Lemma~\ref{lem:root} and part 1
+of Theorem~\ref{thm:transition}. For the second, if \(N\le4m\)
+then \(T\ge N^2+4N\) as shown in that proof. Otherwise apply
+Lemma~\ref{lem:root} at \(m-1\), using \(m-1\ge\ac N\).
+In this range, the increase from \(m-1\) to \(m\) is at least \(4N\).
+In either case part 2 applies. For the comparison
+of \(R(N,m)\) with \(g_m\), the first case supplies a uniform budget
+\(g_m-1\) and the second tests the least budget on the stated witness.
+\end{proof}
+
+\begin{example}\label{ex:75}
+For illustration take \(N=75\). At \(m=10\) the first test gives
+\(5200\le5625\), and \(m+1=11\) is prime. At \(m=12\) the second test
+gives \(6048\ge5925\). At order \(10\) every admissible matrix has an invariant
+approximant below its layer gap. At order \(12\) one matrix forces
+rank above the gap.
+\end{example}
+
+\section{Formalization and scope}\label{sec:lean}
+We use Lean 4.35.0 with Mathlib at commit \code{56a005855ea1}.
+The declarations below are in the namespace \code{SignMatrixThresholds}.
+
+\paragraph{From matrices to tables.}
+By \code{invariant\_iff\_table}, an invariant sign matrix has a sign
+table. By \code{table\_unique}, any two tables representing it agree on
+every admissible triple. Every summand of \eqref{eq:diff} uses such a
+triple, so both tables have the same common divisors
+(\code{common\_congr}). A sign table represents a member of
+\(\cM_{N,m}\) exactly when the following holds for every \(d\in\Z\).
+\[
+  d\mid D\ \text{for all window differences }D\quad
+  \Longleftrightarrow\quad d\mid 2^m .
+\]
+Lemma~\ref{lem:gcd} gives one direction. Conversely, set \(d=2^m\)
+to get divisibility. Then set \(d=0\). Since \(0\nmid 2^m\), the
+differences cannot all vanish. This proves \code{maximal\_iff\_common}
+and identifies the uniform budgets for matrices and tables
+(\code{matrix\_budget\_iff} and \code{free\_iff}).
+
+
+\paragraph{Removing high degrees.}
+In \code{HarmonicCutoff.lean}, \code{common\_iff\_coeff} proves
+\eqref{eq:coeff-cutoff} for every integral representation of any
+congruent matrix. The declaration \code{spectral\_tail\_iff}
+relates vanishing of the coefficient tail to that of the blocks.
+Together they yield \code{harmonic\_cutoff} for arbitrary integer
+tables and \code{maximal\_iff\_cutoff} for signs.
+At \((8,4)\), \code{cutoff\_counterexample} pairs the cutoff
+modulo four with the lower bound on the total rank.
+
+\paragraph{The two minima.}
+Here are the definitions of matching and rank, followed by the statement
+of the order-two result. The type \code{Mat N} consists of integer
+matrices indexed by pairs of words, and \code{loss N} denotes
+\(\varepsilon_N\). The predicates \code{MatrixBudget} and
+\code{FreeBudget} quantify over all invariant sign matrices satisfying
+the common-divisor characterization above. Their conclusions are
+\(\exists A\) with \code{Matches 2 A Y} and \code{qrank A} at most
+the given bound, requiring \code{Invariant A} only for the former.
+\begin{quote}\small\ttfamily
+def Matches (j : \(\mathbb{N}\)) (A Y : Mat N) : Prop :=\\
+\quad \(\forall\) X Z, (2 : \(\mathbb{Z}\))\string^j \(\mid\) Y X Z - A X Z\\[3pt]
+noncomputable def qrank (A : Mat N) :=\\
+\quad (A.map (Int.cast : \(\mathbb{Z}\ \to\ \mathbb{Q}\))).rank\\[3pt]
+theorem order\_two\_cost (hN : 4 \(\le\) N) :\\
+\quad \(\exists\) r s, IsLeast \{r | MatrixBudget N 2 r\} r \(\land\)\\
+\qquad IsLeast \{s | FreeBudget N 2 s\} s \(\land\)\\
+\qquad r = (N-1)*N+2 \(\land\) s = (N-1)*N+2-loss N \(\land\) r = s + loss N
+\end{quote}
+The key steps are \code{spectral\_formula}, \code{affine\_lift\_reduction},
+\code{invariant\_forced} and \code{second\_free\_upper}.
+
+For order four, see the namespace \code{Eight}. The two dimension
+estimates \code{fixed\_bound} and \code{diffs\_bound} enter the
+proof of \code{free\_upper} through \code{binary\_bound}.
+The declarations \code{flip\_group}, \code{orbit\_data} and
+\code{orbit\_relations} explain the choice of coordinates.
+The matching lower bounds are in \code{fixed\_dim} and \code{diffs\_dim}.
+The six minors in \code{EightMinors.lean} yield
+\code{invariant\_exact}. The result \code{order\_four\_cost}
+compares the two least uniform bounds directly.
+
+At order three the main declarations are \code{cubic\_lift}, \code{Binary.cubic\_lower},
+\code{cubic\_bounds}, \code{cubic\_exact\_odd} and \code{cubic\_crossing}.
+
+\paragraph{The comparison.}
+The declaration \code{maximal\_exists\_iff} identifies the nonempty
+range. Within it, \code{staircase\_lower} handles the two small orders
+and \code{edge\_lower} handles \(N<4m\). For odd prime windows with
+\(4m\le N\), \code{threshold\_bounds} gives \eqref{eq:budget} for \(\Ri\).
+The witness of Theorem~\ref{thm:lower} and the same upper bound give
+it for \(\Rf\). The partial sum is controlled by \code{volume\_remainder}. The residue checks in
+\code{quadratic\_separation} and the finite cases in
+\code{edge\_cost\_small} use kernel reduction.
+The full comparison is given by \code{all\_orders\_crossing}
+and \code{free\_crossing}, with the stronger
+one-sided conclusions in \code{obstruction\_all} and
+\code{approximation\_all}.
+
+For Corollary~\ref{thm:critical}, \code{ratio\_transition} gives the
+matrix statements and \code{ratio\_crossing} gives the comparison
+for the least invariant budget. For \(4m\le N\) the library retains independent
+proofs in \code{below\_transition} and \code{above\_transition}.
+The former and \code{rank\_crossing} assume \(N\ge40\).
+The declaration \code{test\_expansions} records two related polynomial identities.
+
+
+\paragraph{Checks and scope.}
+The general bounds are \code{precision\_bound} and
+\code{budgets\_together}. The command \code{\#print axioms}
+for \code{harmonic\_cutoff}, \code{order\_two\_cost},
+\code{order\_four\_cost}, \code{cubic\_crossing} and \code{all\_orders\_crossing} reports
+only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The file \code{checks/Verify.lean} lists the checks.
+
+Project repository\enspace
+\href{https://github.com/ixixi/sign-matrix-thresholds}{\code{github.com/ixixi/sign-matrix-thresholds}}.
+
+The crossing test is exact for every prime window length and also
+for length four. We give no general crossing rule for other composite
+window lengths.
+
+\paragraph{How far does the cost extend?}\label{q:cost}
+A positive cost is equivalent to the existence of a uniform rank
+budget sufficient for unrestricted lifts but insufficient for
+invariant lifts. Indeed, when the two minima differ, the smaller
+minimum itself is such a budget. In Lean, \code{positive\_cost\_iff}
+gives the equivalence. Theorem~\ref{thm:eight} answers the existence
+question for even \(N\) and \(3\le m\le N/2\) in the affirmative
+(\code{higher\_even\_cost} proves \code{HigherEvenCost}).
+
+For even \(N\), Theorems~\ref{thm:cubic} and~\ref{thm:main} give
+\[
+ 0\le 2\bigl(\Ri(N,m)-\Rf(N,m)\bigr)\le
+ \begin{cases}
+  9N-10 & m=3,\ N\ge16,\\
+  5N-2 & m\ge4,\ 4m\le N,\ m+1\text{ prime}.
+ \end{cases}
+\]
+These bounds are \code{even\_cost\_bound}. Neither range contains
+the example \((8,4)\), and the estimates alone allow equality
+of the two minima. At order three the cost vanishes for odd \(N\ge15\).
+This leaves a more specific question.
+
+\paragraph{Open Question.}
+Is there an even \(N\ge6\) with \(\Ri(N,3)>\Rf(N,3)\)?
+The proposition \code{EvenCubicCost} records this question in Lean.
+
+\paragraph{Acknowledgments and AI assistance.}
+The author thanks the contributors to Lean and Mathlib.
+Reviews by Gemini and Claude informed the revision.
+GPT-6.3 Astra contributed a review and a proof sketch proposing
+the order-two symmetry cost and constructions.
+OpenAI Codex (GPT-6.3 Astra) assisted in developing
+and checking the arguments, including the harmonic estimates and
+the order-three and order-four results, formalizing the proofs, checking references
+and preparing the manuscript and figures.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{3pt}
+\item[]\hspace*{-\leftmargin}\parbox[t]{\dimexpr\linewidth+\leftmargin\relax}{%
+For works with an arXiv link, all numbered references are to the indicated arXiv version.}
+\bibitem{AW}
+J. Alman and R. Williams,
+\href{https://doi.org/10.1145/3055399.3055484}{Probabilistic rank and matrix rigidity},
+\emph{Proc. 49th ACM STOC} (2017), 641--652.
+\href{https://arxiv.org/abs/1611.05558v2}{arXiv:1611.05558v2} (2017).
+
+\bibitem{A}
+P. Amireddy, A. R. Behera, M. Paraashar, S. Srinivasan and M. Sudan,
+\href{https://doi.org/10.1137/1.9781611978322.187}{Low degree local correction over the Boolean cube},
+\emph{Proc. ACM--SIAM SODA} (2025), 5504--5511.
+\href{https://arxiv.org/abs/2411.07374v2}{arXiv:2411.07374v2} (2024).
+
+\bibitem{D}
+J. E. Ducey, L. Engelthaler, J. Gathje, B. Jones, I. Pfaff and J. Plute,
+\href{https://doi.org/10.5802/alco.406}{Integer diagonal forms for subset
+intersection relations}, \emph{Algebraic Combinatorics} \textbf{8}
+(2025), 29--57.
+
+\bibitem{G}
+S. Gao, \emph{Arithmetic matrix approximation and rank-constrained lifts},
+\href{https://arxiv.org/abs/2612.36054v1}{arXiv:2612.36054v1} (2026).
+
+\bibitem{GR}
+J. von zur Gathen and J. R. Roche,
+\href{https://doi.org/10.1007/BF01215917}{Polynomials with two values},
+\emph{Combinatorica} \textbf{17} (1997), 345--362.
+
+\bibitem{I}
+E. J. Iona\c{s}cu,
+\href{https://doi.org/10.1016/j.dam.2018.04.026}{A variation on bisecting the binomial coefficients},
+\emph{Discrete Appl. Math.} \textbf{250} (2018), 276--284.
+\href{https://arxiv.org/abs/1712.01243v2}{arXiv:1712.01243v2} (2018).
+
+\bibitem{MR}
+S. Moran and C. Rashtchian,
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2016.70}{Shattered sets and
+the Hilbert function}, \emph{MFCS 2016}, LIPIcs \textbf{58}
+(2016), 70:1--70:14.
+
+\bibitem{N}
+W. Nilsson, Rank with unrestricted divisible errors,
+\emph{Journal of Certified and Reproducible Science} \textbf{1} (2026),
+\href{https://certxiv.org/abs/certxiv:2612.00081v2}{certXiv:2612.00081v2}.
+
+\bibitem{S}
+A. Schrijver,
+\href{https://homepages.cwi.nl/~lex/files/codes.pdf}{New code upper bounds
+from the Terwilliger algebra and semidefinite programming},
+\emph{IEEE Trans. Inform. Theory} \textbf{51} (2005), 2859--2866.
+
+\bibitem{Sri}
+M. K. Srinivasan,
+\href{https://doi.org/10.1007/s10801-010-0272-2}{Symmetric chains, Gelfand--Tsetlin chains,
+and the Terwilliger algebra of the binary Hamming scheme},
+\emph{J. Algebraic Combin.} \textbf{34} (2011), 301--322.
+\href{https://arxiv.org/abs/1001.0280v2}{arXiv:1001.0280v2} (2010).
+
+\bibitem{W}
+R. M. Wilson,
+\href{https://doi.org/10.1016/S0195-6698(13)80046-7}{A diagonal form for
+the incidence matrices of \(t\)-subsets vs. \(k\)-subsets},
+\emph{European J. Combin.} \textbf{11} (1990), 609--615.
+
+\bibitem{ZLH}
+H. Zhu, Z. Li and M. Hayashi,
+\emph{Nearly tight universal bounds for the binomial tail probabilities},
+\href{https://arxiv.org/abs/2211.01688v1}{arXiv:2211.01688v1} (2022).
+\end{thebibliography}
+\end{document}
+
