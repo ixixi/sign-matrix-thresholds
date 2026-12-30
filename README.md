@@ -1,22 +1,24 @@
 # Harmonic Cutoffs and the Rank Cost of Symmetry in Lifting Sign Matrices
 
-[YURI ODAGIRI](https://orcid.org/0009-0001-2250-1784) · Preprint · 26 December 2026
+Suppose a sign matrix is unchanged when we permute the underlying set. If we replace its entries by congruent integers modulo four to lower its rank, how much do we lose by insisting that the new matrix keep this symmetry?
 
-[Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](SignMatrixThresholds.lean)
+At order two the answer depends on parity. For $N=12$, the least rational rank bound that works for every input in the class below rises **from 129 to 134** when the lift must preserve symmetry. At every odd $N\ge5$, the two bounds agree.
 
-[Project repository](https://github.com/ixixi/sign-matrix-thresholds)
+[Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](SignMatrixThresholds.lean) · [Project repository](https://github.com/ixixi/sign-matrix-thresholds)
 
-[Version DOI 10.5281/zenodo.25648248](https://doi.org/10.5281/zenodo.25648248) · [Hexagon 2612.08202v1](https://hexagonmath.org/abs/2612.08202v1) · [Formalization metadata](formalization.yaml)
+## Which signs are allowed?
 
-The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Index rows and columns by subsets $X,Z$ of an $N$-element set. Invariance under simultaneous permutations means that each entry depends only on three integers.
 
-## How much does symmetry cost?
+$$
+Y_{X,Z}=f(|X|,|Z|,|X\cap Z|)\in\{-1,1\}.
+$$
 
-Let $Y$ be a sign matrix indexed by subsets of an $N$-element set. We impose invariance under simultaneous permutations of the ground set. For fixed row and column weights, vary the intersection size and take the $m$-th differences on all windows of length $m+1$. Require every difference to be divisible by $2^m$ and at least one to be nonzero. This gives the largest possible positive gcd. The class is nonempty exactly for $1\le m\le N/2$ among positive orders.
+Fix the two weights and vary the intersection size. For a positive order $m$, take the $m$-th differences on every consecutive window of length $m+1$ along every such line. We require their gcd to be $2^m$, the largest possible positive value. Equivalently, all differences are divisible by $2^m$ and at least one is nonzero. The class is nonempty exactly when $2m\le N$.
 
 When $m+1$ is an odd prime, every line with both weights in $[m,N-m]$ is constant or alternating, and at least one alternates. A line with either weight outside that interval is too short for a window. Its signs can be chosen independently.
 
-An integer lift $A$ preserves every entry of $Y$ modulo four. Write $R_{\mathrm{free}}$ for the least rational rank bound that suffices for every input in the class. Write $R_{\mathrm{inv}}$ for the same minimum when the lift must also be invariant.
+A lift is an integer matrix congruent to $Y$ entry by entry modulo four. Write $R_{\mathrm{free}}$ for the least rational rank bound that suffices for every input in the class. Write $R_{\mathrm{inv}}$ for the same minimum when the lift must also be invariant.
 
 ## What the gcd determines
 
@@ -41,7 +43,7 @@ N/2-1&N\text{ even},\\
 \end{cases}
 $$
 
-For example, at $N=12$ the exact bounds are 134 and 129. The construction saving rank distinguishes two coordinates. For the matching invariant obstruction, we prove that higher harmonic components cannot compensate for the rank forced in the constant and linear blocks.
+The construction saving rank distinguishes two coordinates. For the matching invariant obstruction, we prove that higher harmonic components cannot compensate for the rank forced in the constant and linear blocks.
 
 The symmetry cost persists beyond order two. At **order four and length eight** we prove
 
@@ -77,6 +79,14 @@ The lower construction works for all $m\ge1$ with $4m\le N$. For $m+1$ an odd pr
 ## Open Question
 
 Does $R_{\mathrm{inv}}(N,3)>R_{\mathrm{free}}(N,3)$ hold for some even $N\ge6$? The example $(8,4)$ settles the existence of a positive cost beyond order two. It leaves the case of order three open in this paper. At even lengths we bound the cost by $9N/2-5$ for $m=3$, $N\ge16$, and by $5N/2-1$ for $m\ge4$, $4m\le N$ and $m+1$ prime. Neither estimate applies to $(8,4)$.
+
+## Version and licenses
+
+[YURI ODAGIRI](https://orcid.org/0009-0001-2250-1784) · Preprint · 26 December 2026
+
+[Version DOI 10.5281/zenodo.25648248](https://doi.org/10.5281/zenodo.25648248) · [Hexagon 2612.08202v1](https://hexagonmath.org/abs/2612.08202v1) · [Formalization metadata](formalization.yaml)
+
+The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Lean verification
 
