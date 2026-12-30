@@ -11,7 +11,7 @@ At order two the answer depends on parity. For $N=12$, the least rational rank b
 Index rows and columns by subsets $X,Z$ of an $N$-element set. Invariance under simultaneous permutations means that each entry depends only on three integers.
 
 $$
-Y_{X,Z}=f(|X|,|Z|,|X\cap Z|)\in\{-1,1\}.
+Y_{X,Z}=f(|X|,|Z|,|X\cap Z|)\in\lbrace -1,1\rbrace.
 $$
 
 Fix the two weights and vary the intersection size. For a positive order $m$, take the $m$-th differences on every consecutive window of length $m+1$ along every such line. We require their gcd to be $2^m$, the largest possible positive value. Equivalently, all differences are divisible by $2^m$ and at least one is nonzero. The class is nonempty exactly when $2m\le N$.
@@ -24,12 +24,12 @@ A lift is an integer matrix congruent to $Y$ entry by entry modulo four. Write $
 
 For **any invariant integer matrix** on the Boolean lattice, any $N,m\ge0$ and any integer $D$, the following are equivalent.
 
-1. Every consecutive order-$m$ difference on every line is divisible by $D$.
+1. Every consecutive difference of order $m$ on every line is divisible by $D$.
 2. There is an invariant integer matrix congruent to the input modulo $D$ whose rational harmonic blocks vanish in every degree $j\ge m$.
 
 Here $D=0$ means equality. If $2m>N$, both conditions hold for every $D$. For sign matrices the extremal class consists precisely of the inputs for which the allowed $D$ are the divisors of $2^m$. Thus for $m\ge2$ the entire tail can be removed modulo four, including when $m+1$ is composite.
 
-The rank formula gives the reason to compare with $g_m=\binom Nm-\binom N{m-1}$ for $1\le m\le N/2$. Each degree-$m$ block occurs $g_m$ times. An invariant lift of rank below $g_m$ must therefore have that block zero. **Vanishing alone does not give the rank bound.** At $(N,m)=(8,4)$ one input admits the cutoff, yet every invariant lift has rank at least $242>14=g_4$. We use $g_m$ only as a numerical threshold for unrestricted lifts.
+The rank formula gives the reason to compare with $g_m=\binom Nm-\binom N{m-1}$ for $1\le m\le N/2$. Each block of degree $m$ occurs $g_m$ times. An invariant lift of rank below $g_m$ must therefore have that block zero. **Vanishing alone does not give the rank bound.** At $(N,m)=(8,4)$ one input admits the cutoff, yet every invariant lift has rank at least $242>14=g_4$. We use $g_m$ only as a numerical threshold for unrestricted lifts.
 
 ## Costs at small orders
 
@@ -64,7 +64,7 @@ Write $B_i=\binom Ni$ and $g_m=B_m-B_{m-1}$. The two minima always fall on the s
 - For the composite window length four ($m=3$), both exceed $g_3$ for $6\le N\le33$ and both are below $g_3$ for $N\ge34$.
 - For any prime window length $m+1$ with $2m\le N$, both are below $g_m$ exactly when $m\ge4$ and $8m(N-m+1)<N^2+3N$. Otherwise both strictly exceed $g_m$.
 
-At $(N,m)=(26,4)$ the invariant bound is at most $12\,144<12\,350=g_4$. At $(189,28)$ the two sides of the quadratic test are equal and both rank bounds exceed $g_m$.
+At $(N,m)=(26,4)$ the invariant bound is at most $12{,}144<12{,}350=g_4$. At $(189,28)$ the two sides of the quadratic test are equal and both rank bounds exceed $g_m$.
 
 ## Uniform estimates
 
