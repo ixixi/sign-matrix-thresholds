@@ -6,6 +6,8 @@ At order two the answer depends on parity. For $N=12$, the least rational rank b
 
 [Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](SignMatrixThresholds.lean) · [Project repository](https://github.com/ixixi/sign-matrix-thresholds)
 
+**Lean 4 formalization.** Every theorem, lemma, proposition and corollary in this paper has a Lean proof under its stated hypotheses. The proofs assume no unproved external theorems. The [axiom checks](checks/Verify.lean) report no transitive axiom dependencies beyond `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Which signs are allowed?
 
 Index rows and columns by subsets $X,Z$ of an $N$-element set. Invariance under simultaneous permutations means that each entry depends only on three integers.
@@ -89,8 +91,6 @@ Does $R_{\mathrm{inv}}(N,3)>R_{\mathrm{free}}(N,3)$ hold for some even $N\ge6$? 
 The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Lean verification
-
-The Lean 4 proofs of the harmonic cutoff, rank thresholds and bounds on the cost of symmetry assume no unproved external theorems. The [axiom checks](checks/Verify.lean) show that each proof uses at most the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 Use Lean 4.35.0 as pinned in [lean-toolchain](lean-toolchain), with the Mathlib revision and transitive dependencies pinned by [lake-manifest.json](lake-manifest.json). From a checkout with Elan installed, run
 
