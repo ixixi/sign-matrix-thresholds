@@ -90,6 +90,8 @@ The Lean code and registration files are licensed under [Apache 2.0](LICENSE). T
 
 ## Lean verification
 
+The Lean 4 proofs of the harmonic cutoff, rank thresholds and bounds on the cost of symmetry assume no unproved external theorems. The [axiom checks](checks/Verify.lean) show that each proof uses at most the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
 Use Lean 4.35.0 as pinned in [lean-toolchain](lean-toolchain), with the Mathlib revision and transitive dependencies pinned by [lake-manifest.json](lake-manifest.json). From a checkout with Elan installed, run
 
 ~~~sh
@@ -99,7 +101,7 @@ lake env lean checks/Examples.lean
 lake env lean checks/Verify.lean
 ~~~
 
-The verification file checks all 440 explicit public declarations. For the main results, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`.
+The verification file runs `#print axioms` for all 440 explicit public declarations.
 
 ~~~lean
 import SignMatrixThresholds
